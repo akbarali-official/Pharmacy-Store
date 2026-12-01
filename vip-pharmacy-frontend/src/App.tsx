@@ -1,4 +1,23 @@
 import { useEffect, useState } from 'react';
+import {
+  LayoutDashboard,
+  Receipt,
+  ChartNoAxesCombined,
+  Pill,
+  Package,
+  ClipboardList,
+  Truck,
+  Wallet,
+  Users,
+  BookOpen,
+  ShoppingCart,
+  Banknote,
+  FileChartColumn,
+  FileSpreadsheet,
+  BriefcaseBusiness,
+  Settings,
+  LogOut
+} from 'lucide-react';
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { api, getToken, setToken } from './api';
 import { AuthCtx, can } from './auth';
@@ -28,23 +47,23 @@ const STOCK = ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY'];
 const BUY = ['OWNER', 'MANAGER', 'INVENTORY', 'ACCOUNTANT'];
 const MONEY = ['OWNER', 'MANAGER', 'ACCOUNTANT'];
 
-const NAV: [string, string, string[]][] = [
-  ['/staff', 'Dashboard', ALL],
-  ['/staff/pos', 'POS / Billing', SELL],
-  ['/staff/sales', 'Sales & Returns', [...SELL, 'ACCOUNTANT']],
-  ['/staff/medicines', 'Medicines', ALL],
-  ['/staff/inventory', 'Inventory', ALL],
-  ['/staff/stockcount', 'Stock Count', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT']],
-  ['/staff/purchases', 'Suppliers & Purchases', BUY],
-  ['/staff/payables', 'Supplier Accounts', ['OWNER', 'MANAGER', 'ACCOUNTANT', 'INVENTORY']],
-  ['/staff/customers', 'Customers', [...SELL, 'ACCOUNTANT']],
-  ['/staff/credit', 'Customer Credit', ['OWNER', 'MANAGER', 'ACCOUNTANT', 'PHARMACIST', 'CASHIER']],
-  ['/staff/orders', 'Online Orders', SELL],
-  ['/staff/finance', 'Cash & Expenses', [...SELL, 'ACCOUNTANT']],
-  ['/staff/reports', 'Reports', MONEY],
-  ['/staff/data', 'Import & Export', ['OWNER', 'MANAGER', 'INVENTORY']],
-  ['/staff/tools', 'Business Tools', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT']],
-  ['/staff/admin', 'Staff & Settings', ['OWNER', 'MANAGER']],
+const NAV: [string, string, string[], typeof LayoutDashboard][] = [
+  ['/staff', 'Dashboard', ALL, LayoutDashboard],
+  ['/staff/pos', 'POS / Billing', SELL, Receipt],
+  ['/staff/sales', 'Sales & Returns', [...SELL, 'ACCOUNTANT'], ChartNoAxesCombined],
+  ['/staff/medicines', 'Medicines', ALL, Pill],
+  ['/staff/inventory', 'Inventory', ALL, Package],
+  ['/staff/stockcount', 'Stock Count', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], ClipboardList],
+  ['/staff/purchases', 'Suppliers & Purchases', BUY, Truck],
+  ['/staff/payables', 'Supplier Accounts', ['OWNER', 'MANAGER', 'ACCOUNTANT', 'INVENTORY'], Wallet],
+  ['/staff/customers', 'Customers', [...SELL, 'ACCOUNTANT'], Users],
+  ['/staff/credit', 'Customer Credit', ['OWNER', 'MANAGER', 'ACCOUNTANT', 'PHARMACIST', 'CASHIER'], BookOpen],
+  ['/staff/orders', 'Online Orders', SELL, ShoppingCart],
+  ['/staff/finance', 'Cash & Expenses', [...SELL, 'ACCOUNTANT'], Banknote],
+  ['/staff/reports', 'Reports', MONEY, FileChartColumn],
+  ['/staff/data', 'Import & Export', ['OWNER', 'MANAGER', 'INVENTORY'], FileSpreadsheet],
+  ['/staff/tools', 'Business Tools', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], BriefcaseBusiness],
+  ['/staff/admin', 'Staff & Settings', ['OWNER', 'MANAGER'], Settings],
 ];
 
 function Staff() {
@@ -71,9 +90,17 @@ function Staff() {
       <div className="layout">
         <nav className="side" aria-label="Main menu">
           <div className="brand">{settings.storeName || 'VIP Pharmacy POS'}</div>
-          {NAV.filter(([, , roles]) => can(user, roles)).map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === '/staff'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
-          ))}
+          {NAV.filter(([, , roles]) => can(user, roles)).map(([to, label, , Icon]) => (
+  <NavLink
+    key={to}
+    to={to}
+    end={to === '/staff'}
+    className={({ isActive }) => (isActive ? 'active' : '')}
+  >
+    <Icon size={21} strokeWidth={2} />
+    <span>{label}</span>
+  </NavLink>
+))}
           <div style={{ marginTop: 'auto', padding: '.6rem' }}>
             <div style={{ fontSize: '.85rem' }}>{user.name}<br /><span style={{ opacity: .7 }}>{user.role}</span></div>
             <button className="btn sec sm" style={{ marginTop: 8 }} onClick={logout}>Logout</button>
