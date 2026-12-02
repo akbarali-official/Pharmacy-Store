@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Wallet, BadgeCheck, ShoppingCart, TrendingDown, PackageX, Hourglass, Trash2 } from 'lucide-react';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { dt, fmt, State, useLoad } from '../ui';
@@ -53,7 +54,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="hello">
-        <div><h1 style={{ margin: 0 }}>{greet()}, {first} 👋</h1><p>Here is how the store is doing today.</p></div>
+        <div><h1 style={{ margin: 0 }}>{greet()}, {first}</h1><p>Here is how the store is doing today.</p></div>
         <div className="quick">
           {SELL.includes(user.role) && <Link className="btn" to="/staff/pos">+ New sale</Link>}
           {STOCK.includes(user.role) && <Link className="btn sec" to="/staff/medicines">Add medicine</Link>}
@@ -64,15 +65,15 @@ export default function Dashboard() {
       {loading && <div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 78 }} />)}</div>}
       {d && (
         <>
-          <div className="kpis">
-            <div className="kpi"><div className="ic">💰</div><div><b>{fmt(d.todaySales)}</b><span>Sales today · {d.todayInvoices} bills</span></div></div>
-            <div className="kpi gold"><div className="ic">✅</div><div><b>{fmt(d.todayNet)}</b><span>Net today (after refunds)</span></div></div>
-            <Link className={'kpi' + (d.pendingOrders ? ' warn' : '')} to="/staff/orders"><div className="ic">🛒</div><div><b>{d.pendingOrders}</b><span>New online orders</span></div></Link>
-            <Link className={'kpi' + (d.lowStock ? ' warn' : '')} to="/staff/inventory"><div className="ic">📉</div><div><b>{d.lowStock}</b><span>Low-stock medicines</span></div></Link>
-            <Link className={'kpi' + (d.outOfStock ? ' bad' : '')} to="/staff/inventory"><div className="ic">⛔</div><div><b>{d.outOfStock}</b><span>Out of stock</span></div></Link>
-            <Link className={'kpi' + (d.nearExpiry ? ' warn' : '')} to="/staff/inventory"><div className="ic">⏳</div><div><b>{d.nearExpiry}</b><span>Expiring soon</span></div></Link>
-            <Link className={'kpi' + (d.expired ? ' bad' : '')} to="/staff/inventory"><div className="ic">🗑️</div><div><b>{d.expired}</b><span>Expired batches</span></div></Link>
-          </div>
+         <div className="kpis">
+  <div className="kpi"><div className="ic"><Wallet size={22} strokeWidth={2} /></div><div><b>{fmt(d.todaySales)}</b><span>Sales today · {d.todayInvoices} bills</span></div></div>
+  <div className="kpi gold"><div className="ic"><BadgeCheck size={22} strokeWidth={2} /></div><div><b>{fmt(d.todayNet)}</b><span>Net today (after refunds)</span></div></div>
+  <Link className={'kpi' + (d.pendingOrders ? ' warn' : '')} to="/staff/orders"><div className="ic"><ShoppingCart size={22} strokeWidth={2} /></div><div><b>{d.pendingOrders}</b><span>New online orders</span></div></Link>
+  <Link className={'kpi' + (d.lowStock ? ' warn' : '')} to="/staff/inventory"><div className="ic"><TrendingDown size={22} strokeWidth={2} /></div><div><b>{d.lowStock}</b><span>Low-stock medicines</span></div></Link>
+  <Link className={'kpi' + (d.outOfStock ? ' bad' : '')} to="/staff/inventory"><div className="ic"><PackageX size={22} strokeWidth={2} /></div><div><b>{d.outOfStock}</b><span>Out of stock</span></div></Link>
+  <Link className={'kpi' + (d.nearExpiry ? ' warn' : '')} to="/staff/inventory"><div className="ic"><Hourglass size={22} strokeWidth={2} /></div><div><b>{d.nearExpiry}</b><span>Expiring soon</span></div></Link>
+  <Link className={'kpi' + (d.expired ? ' bad' : '')} to="/staff/inventory"><div className="ic"><Trash2 size={22} strokeWidth={2} /></div><div><b>{d.expired}</b><span>Expired batches</span></div></Link>
+</div>
           <div className="dash">
             <div className="card"><h2>Sales — last 7 days</h2><SalesChart trend={d.trend} /></div>
             <div className="card">

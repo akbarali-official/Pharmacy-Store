@@ -35,6 +35,8 @@ import Customers from './pages/Customers';
 import Credit from './pages/Credit';
 import Finance from './pages/Finance';
 import Reports from './pages/Reports';
+import Branches from './pages/Branches';
+import BranchSwitcher from './pages/BranchSwitcher';
 import DataTools from './pages/DataTools';
 import Tools from './pages/Tools';
 import Orders from './pages/Orders';
@@ -53,6 +55,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/sales', 'Sales & Returns', [...SELL, 'ACCOUNTANT'], ChartNoAxesCombined],
   ['/staff/medicines', 'Medicines', ALL, Pill],
   ['/staff/inventory', 'Inventory', ALL, Package],
+  ['/staff/branches', 'Branches', ['OWNER', 'MANAGER', 'INVENTORY'], Package],
   ['/staff/stockcount', 'Stock Count', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], ClipboardList],
   ['/staff/purchases', 'Suppliers & Purchases', BUY, Truck],
   ['/staff/payables', 'Supplier Accounts', ['OWNER', 'MANAGER', 'ACCOUNTANT', 'INVENTORY'], Wallet],
@@ -90,6 +93,7 @@ function Staff() {
       <div className="layout">
         <nav className="side" aria-label="Main menu">
           <div className="brand">{settings.storeName || 'VIP Pharmacy POS'}</div>
+          <BranchSwitcher />
           {NAV.filter(([, , roles]) => can(user, roles)).map(([to, label, , Icon]) => (
   <NavLink
     key={to}
@@ -113,6 +117,7 @@ function Staff() {
             <Route path="sales" element={guard([...SELL, 'ACCOUNTANT'], <Sales />)} />
             <Route path="medicines" element={<Medicines />} />
             <Route path="inventory" element={<Inventory />} />
+            <Route path="branches" element={guard(['OWNER', 'MANAGER', 'INVENTORY'], <Branches />)} />
             <Route path="stockcount" element={guard(['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], <StockCount />)} />
             <Route path="purchases" element={guard(BUY, <Purchases />)} />
             <Route path="payables" element={guard(['OWNER', 'MANAGER', 'ACCOUNTANT', 'INVENTORY'], <Payables />)} />

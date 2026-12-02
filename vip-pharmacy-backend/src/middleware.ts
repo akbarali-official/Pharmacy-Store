@@ -39,6 +39,11 @@ export function auth(...allowed: string[]) {
     if (!user || !user.active) throw new HttpError(401, 'This account is disabled or does not exist');
     if (allowed.length && !allowed.includes(user.role)) throw new HttpError(403, 'You do not have permission to do this');
     req.user = user;
+    const hb = Number(req.headers['x-branch-id']);
+    if (hb && hb !== user.branchId && user.role === 'OWNER') {
+      const br = await prisma.branch.findFirst({ where: { id: hb, active: true } });
+      if (br) req.user = { ...user, branchId: hb };
+    }
     next();
   });
 }

@@ -6,6 +6,7 @@ export default function Receipt({ sale, settings }: { sale: any; settings: any }
     <div>
       <div className="receipt">
         <div className="c"><b>{settings.storeName}</b></div>
+        {sale.branch?.name && sale.branch.name !== 'Main Branch' && <div className="c">{sale.branch.name}</div>}
         {settings.address && <div className="c">{settings.address}</div>}
         {settings.phone && <div className="c">Tel: {settings.phone}</div>}
         {settings.receiptHeader && <div className="c">{settings.receiptHeader}</div>}

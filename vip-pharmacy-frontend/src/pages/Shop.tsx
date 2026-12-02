@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import {BadgeCheck, Truck, Banknote} from 'lucide-react';
 import { api, qs } from '../api';
 import { fmt, Modal, toast, run, Field } from '../ui';
 
@@ -55,9 +56,9 @@ export default function Shop() {
       </div></section>
 
       <div className="trust">
-        <div><span>✅</span><b>Genuine products</b></div>
-        <div><span>🚚</span><b>Home delivery</b></div>
-        <div><span>💵</span><b>Cash on delivery</b></div>
+        <div><span><BadgeCheck size={20} strokeWidth={2} /></span><b>Genuine products</b></div>
+        <div><span><Truck size={20} strokeWidth={2} /></span><b>Home delivery</b></div>
+        <div><span><Banknote size={20} strokeWidth={2} /></span><b>Cash on delivery</b></div>
       </div>
 
       <div className="shop-w">

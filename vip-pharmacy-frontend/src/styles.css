@@ -93,12 +93,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);b
 .side .brand{font-size:1.08rem;padding:.4rem .6rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem}
 .side .brand::before{content:"✚";display:inline-grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#e6b852,var(--gold));color:#3b2a00;font-weight:800}
 .side a{display:flex;align-items:center;gap:.65rem;padding:.55rem .8rem;border-radius:10px;font-weight:500}
-.side a::before{content:"•";width:1.3rem;text-align:center}
 .side a.active{background:rgba(255,255,255,.14);box-shadow:inset 3px 0 0 var(--gold)}
-.side a[href$="/staff"]::before{content:"🏠"}.side a[href$="/pos"]::before{content:"🧾"}.side a[href$="/sales"]::before{content:"📈"}
-.side a[href$="/medicines"]::before{content:"💊"}.side a[href$="/inventory"]::before{content:"📦"}.side a[href$="/purchases"]::before{content:"🚚"}
-.side a[href$="/payables"]::before{content:"💳"}.side a[href$="/customers"]::before{content:"👥"}.side a[href$="/orders"]::before{content:"🛒"}
-.side a[href$="/finance"]::before{content:"💰"}.side a[href$="/reports"]::before{content:"📑"}.side a[href$="/tools"]::before{content:"🧰"}.side a[href$="/admin"]::before{content:"⚙️"}
 .main{padding:1.6rem 2rem;max-width:1400px}
 .tbl{border:0;border-radius:var(--r);box-shadow:var(--shadow)}
 .tbl th{background:#eef4f1;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
@@ -162,11 +157,6 @@ a.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(10,40,30,.12)
  .floatcart{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;justify-content:space-between;align-items:center;background:var(--green-d);color:#fff;border:0;border-radius:14px;padding:.85rem 1rem;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}.btn,.pcard,a.kpi{transition:none}}
 
-/* v7 data tools */
-.side a[href$="/data"]::before{content:"🗂️"}
-
-/* v9 customer credit */
-.side a[href$="/credit"]::before{content:"📒"}
-
-/* v10 stock count */
-.side a[href$="/stockcount"]::before{content:"📋"}
+.side select{background:rgba(255,255,255,.95);color:#064535;border-radius:10px}
+.trust span svg{color:var(--green-d)}
+.kpi .ic svg{color:var(--green-d)}
