@@ -16,7 +16,8 @@ import {
   FileSpreadsheet,
   BriefcaseBusiness,
   Settings,
-  LogOut
+  LogOut,
+  ShieldCheck
 } from 'lucide-react';
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { api, getToken, setToken } from './api';
@@ -35,6 +36,8 @@ import Customers from './pages/Customers';
 import Credit from './pages/Credit';
 import Finance from './pages/Finance';
 import Reports from './pages/Reports';
+import Security from './pages/Security';
+import IdleGuard from './pages/IdleGuard';
 import Branches from './pages/Branches';
 import BranchSwitcher from './pages/BranchSwitcher';
 import DataTools from './pages/DataTools';
@@ -64,6 +67,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/orders', 'Online Orders', SELL, ShoppingCart],
   ['/staff/finance', 'Cash & Expenses', [...SELL, 'ACCOUNTANT'], Banknote],
   ['/staff/reports', 'Reports', MONEY, FileChartColumn],
+  ['/staff/security', 'My Security', ['OWNER', 'MANAGER', 'PHARMACIST', 'CASHIER', 'INVENTORY', 'ACCOUNTANT'], ShieldCheck],
   ['/staff/data', 'Import & Export', ['OWNER', 'MANAGER', 'INVENTORY'], FileSpreadsheet],
   ['/staff/tools', 'Business Tools', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], BriefcaseBusiness],
   ['/staff/admin', 'Staff & Settings', ['OWNER', 'MANAGER'], Settings],
@@ -93,6 +97,7 @@ function Staff() {
       <div className="layout">
         <nav className="side" aria-label="Main menu">
           <div className="brand">{settings.storeName || 'VIP Pharmacy POS'}</div>
+          <IdleGuard />
           <BranchSwitcher />
           {NAV.filter(([, , roles]) => can(user, roles)).map(([to, label, , Icon]) => (
   <NavLink
@@ -126,6 +131,7 @@ function Staff() {
             <Route path="orders" element={guard(SELL, <Orders />)} />
             <Route path="finance" element={guard([...SELL, 'ACCOUNTANT'], <Finance />)} />
             <Route path="reports" element={guard(MONEY, <Reports />)} />
+            <Route path="security" element={<Security />} />
             <Route path="data" element={guard(['OWNER', 'MANAGER', 'INVENTORY'], <DataTools />)} />
             <Route path="tools" element={guard(['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], <Tools />)} />
             <Route path="admin" element={guard(['OWNER', 'MANAGER'], <Admin />)} />

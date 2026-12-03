@@ -37,6 +37,7 @@ export function auth(...allowed: string[]) {
     }
     const user = await prisma.user.findUnique({ where: { id: payload.uid } });
     if (!user || !user.active) throw new HttpError(401, 'This account is disabled or does not exist');
+    if ((payload.tv ?? 0) !== ((user as any).tokenVersion ?? 0)) throw new HttpError(401, 'Your session has ended, please sign in again');
     if (allowed.length && !allowed.includes(user.role)) throw new HttpError(403, 'You do not have permission to do this');
     req.user = user;
     const hb = Number(req.headers['x-branch-id']);

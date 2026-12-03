@@ -62,6 +62,13 @@ model Branch {
 }
 
 model User {
+  twoFactorSecret   String?
+  twoFactorEnabled  Boolean   @default(false)
+  recoveryCodes     Json?
+  failedLogins      Int       @default(0)
+  lockedUntil       DateTime?
+  tokenVersion      Int       @default(0)
+  passwordChangedAt DateTime?
   id           Int       @id @default(autoincrement())
   name         String
   email        String    @unique
@@ -516,4 +523,16 @@ model StockTransferItem {
   expiryDate DateTime      @db.Date
   costPrice  Decimal       @db.Decimal(12, 2)
   qty        Int
+}
+
+// ---- Password reset links (token is stored hashed) ----
+model PasswordReset {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
