@@ -59,7 +59,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/sales', 'Sales & Returns', [...SELL, 'ACCOUNTANT'], ChartNoAxesCombined],
   ['/staff/medicines', 'Medicines', ALL, Pill],
   ['/staff/inventory', 'Inventory', ALL, Package],
-  ['/staff/prescriptions', 'Prescription Register', ['OWNER', 'MANAGER', 'PHARMACIST', 'ACCOUNTANT']],
+  ['/staff/prescriptions', 'Prescription Register', ['OWNER', 'MANAGER', 'PHARMACIST', 'ACCOUNTANT'],ClipboardList],
   ['/staff/branches', 'Branches', ['OWNER', 'MANAGER', 'INVENTORY'], Package],
   ['/staff/stockcount', 'Stock Count', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], ClipboardList],
   ['/staff/purchases', 'Suppliers & Purchases', BUY, Truck],
