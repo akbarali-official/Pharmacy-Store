@@ -70,7 +70,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/orders', 'Online Orders', SELL, ShoppingCart],
   ['/staff/finance', 'Cash & Expenses', [...SELL, 'ACCOUNTANT'], Banknote],
   ['/staff/reports', 'Reports', MONEY, FileChartColumn],
-  ['/staff/analytics', 'Analytics', ['OWNER', 'MANAGER', 'ACCOUNTANT']],
+  ['/staff/analytics', 'Analytics', ['OWNER', 'MANAGER', 'ACCOUNTANT'], ChartNoAxesCombined],
   ['/staff/security', 'My Security', ['OWNER', 'MANAGER', 'PHARMACIST', 'CASHIER', 'INVENTORY', 'ACCOUNTANT'], ShieldCheck],
   ['/staff/data', 'Import & Export', ['OWNER', 'MANAGER', 'INVENTORY'], FileSpreadsheet],
   ['/staff/tools', 'Business Tools', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], BriefcaseBusiness],
