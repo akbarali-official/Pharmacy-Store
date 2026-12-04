@@ -536,3 +536,27 @@ model PasswordReset {
 
   @@index([userId])
 }
+
+// ---- Prescription register ----
+model PrescriptionLog {
+  id               Int       @id @default(autoincrement())
+  branchId         Int
+  userId           Int
+  invoiceNo        String?
+  patientName      String
+  patientAge       String?
+  patientPhone     String?
+  prescriberName   String
+  prescriberRegNo  String?
+  prescriberClinic String?
+  prescriptionDate DateTime  @db.Date
+  items            Json
+  notes            String?
+  voidedAt         DateTime?
+  voidReason       String?
+  voidedById       Int?
+  createdAt        DateTime  @default(now())
+
+  @@index([branchId, createdAt])
+  @@index([patientName])
+}

@@ -13,6 +13,7 @@ import { r as partnersR } from './routes/partners';
 import { r as financeR } from './routes/finance';
 import { r as reportsR } from './routes/reports';
 import { r as storeR } from './routes/store';
+import { r as rxR } from './routes/rx';
 import { r as securityR } from './routes/security';
 import { r as branchesR } from './routes/branches';
 import { r as stockcountR } from './routes/stockcount';
@@ -34,7 +35,7 @@ api.get('/health', wrap(async (_req: any, res: any) => {
   await prisma.$queryRaw`SELECT 1`;
   res.json({ ok: true, time: new Date().toISOString() });
 }));
-[securityR, creditR, authR, settingsR, catalogR, inventoryR, posR, partnersR, financeR, reportsR, storeR, toolsR, payablesR, dataioR, stockcountR, branchesR].forEach((rt) => api.use(rt));
+[securityR, creditR, authR, settingsR, catalogR, inventoryR, posR, partnersR, financeR, reportsR, storeR, toolsR, payablesR, dataioR, stockcountR, branchesR, rxR].forEach((rt) => api.use(rt));
 app.use('/api/v1', api);
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
 app.use(errorHandler);

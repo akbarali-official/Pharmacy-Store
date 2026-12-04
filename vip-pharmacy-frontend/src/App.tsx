@@ -36,6 +36,7 @@ import Customers from './pages/Customers';
 import Credit from './pages/Credit';
 import Finance from './pages/Finance';
 import Reports from './pages/Reports';
+import Prescriptions from './pages/Prescriptions';
 import Security from './pages/Security';
 import IdleGuard from './pages/IdleGuard';
 import Branches from './pages/Branches';
@@ -58,6 +59,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/sales', 'Sales & Returns', [...SELL, 'ACCOUNTANT'], ChartNoAxesCombined],
   ['/staff/medicines', 'Medicines', ALL, Pill],
   ['/staff/inventory', 'Inventory', ALL, Package],
+  ['/staff/prescriptions', 'Prescription Register', ['OWNER', 'MANAGER', 'PHARMACIST', 'ACCOUNTANT']],
   ['/staff/branches', 'Branches', ['OWNER', 'MANAGER', 'INVENTORY'], Package],
   ['/staff/stockcount', 'Stock Count', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], ClipboardList],
   ['/staff/purchases', 'Suppliers & Purchases', BUY, Truck],
@@ -122,6 +124,7 @@ function Staff() {
             <Route path="sales" element={guard([...SELL, 'ACCOUNTANT'], <Sales />)} />
             <Route path="medicines" element={<Medicines />} />
             <Route path="inventory" element={<Inventory />} />
+            <Route path="prescriptions" element={guard(['OWNER', 'MANAGER', 'PHARMACIST', 'ACCOUNTANT'], <Prescriptions />)} />
             <Route path="branches" element={guard(['OWNER', 'MANAGER', 'INVENTORY'], <Branches />)} />
             <Route path="stockcount" element={guard(['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], <StockCount />)} />
             <Route path="purchases" element={guard(BUY, <Purchases />)} />
