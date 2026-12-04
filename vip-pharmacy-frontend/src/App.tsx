@@ -36,6 +36,7 @@ import Customers from './pages/Customers';
 import Credit from './pages/Credit';
 import Finance from './pages/Finance';
 import Reports from './pages/Reports';
+import Analytics from './pages/Analytics';
 import Prescriptions from './pages/Prescriptions';
 import Security from './pages/Security';
 import IdleGuard from './pages/IdleGuard';
@@ -69,6 +70,7 @@ const NAV: [string, string, string[], typeof LayoutDashboard][] = [
   ['/staff/orders', 'Online Orders', SELL, ShoppingCart],
   ['/staff/finance', 'Cash & Expenses', [...SELL, 'ACCOUNTANT'], Banknote],
   ['/staff/reports', 'Reports', MONEY, FileChartColumn],
+  ['/staff/analytics', 'Analytics', ['OWNER', 'MANAGER', 'ACCOUNTANT']],
   ['/staff/security', 'My Security', ['OWNER', 'MANAGER', 'PHARMACIST', 'CASHIER', 'INVENTORY', 'ACCOUNTANT'], ShieldCheck],
   ['/staff/data', 'Import & Export', ['OWNER', 'MANAGER', 'INVENTORY'], FileSpreadsheet],
   ['/staff/tools', 'Business Tools', ['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], BriefcaseBusiness],
@@ -134,6 +136,7 @@ function Staff() {
             <Route path="orders" element={guard(SELL, <Orders />)} />
             <Route path="finance" element={guard([...SELL, 'ACCOUNTANT'], <Finance />)} />
             <Route path="reports" element={guard(MONEY, <Reports />)} />
+            <Route path="analytics" element={guard(['OWNER', 'MANAGER', 'ACCOUNTANT'], <Analytics />)} />
             <Route path="security" element={<Security />} />
             <Route path="data" element={guard(['OWNER', 'MANAGER', 'INVENTORY'], <DataTools />)} />
             <Route path="tools" element={guard(['OWNER', 'MANAGER', 'PHARMACIST', 'INVENTORY', 'ACCOUNTANT'], <Tools />)} />

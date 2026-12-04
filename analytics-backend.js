@@ -1,0 +1,71 @@
+// VIP Pharmacy BACKEND - Analytics: profit by medicine, dead stock, busy times, categories (no database change)
+// Usage (inside the Pharmacy-Store folder):  node analytics-backend.js
+// This script only updates files. Any file it overwrites is first copied to the "_update_backup" folder.
+const fs = require('fs');
+const path = require('path');
+
+const NAME = 'vip-pharmacy-backend';
+let ROOT = null;
+const here = process.cwd();
+try { if (JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8')).name === NAME) ROOT = here; } catch (e) {}
+if (!ROOT && fs.existsSync(path.join(here, NAME, 'package.json'))) ROOT = path.join(here, NAME);
+if (!ROOT) { console.log('ERROR: folder "' + NAME + '" was not found. Run this script from the folder that contains ' + NAME + ' (Pharmacy-Store).'); process.exit(1); }
+
+const FILES = {"src/routes/analytics.ts": "aW1wb3J0IHsgUm91dGVyIH0gZnJvbSAnZXhwcmVzcyc7CmltcG9ydCB7IFByaXNtYSB9IGZyb20gJ0BwcmlzbWEvY2xpZW50JzsKaW1wb3J0IHsgcHJpc21hIH0gZnJvbSAnLi4vZGInOwppbXBvcnQgeyBhdXRoLCB3cmFwIH0gZnJvbSAnLi4vbWlkZGxld2FyZSc7CmltcG9ydCB7IHRvZGF5RGF0ZSB9IGZyb20gJy4uL3N0b2NrJzsKaW1wb3J0IHsgZ2V0U2V0dGluZ3MgfSBmcm9tICcuL3NldHRpbmdzJzsKCmV4cG9ydCBjb25zdCByID0gUm91dGVyKCk7CmNvbnN0IFJPTEVTID0gWydPV05FUicsICdNQU5BR0VSJywgJ0FDQ09VTlRBTlQnXTsKY29uc3QgbnVtID0gKHY6IGFueSkgPT4gTnVtYmVyKHYgPz8gMCk7CmNvbnN0IGRheVN0YXJ0ID0gKHM/OiBhbnkpID0+IHsgY29uc3QgZCA9IHMgPyBuZXcgRGF0ZShTdHJpbmcocykgKyAnVDAwOjAwOjAwJykgOiBuZXcgRGF0ZSgpOyBkLnNldEhvdXJzKDAsIDAsIDAsIDApOyByZXR1cm4gZDsgfTsKY29uc3QgcmFuZ2UgPSAocTogYW55KSA9PiAoewogIGZyb206IHEuZnJvbSA/IGRheVN0YXJ0KHEuZnJvbSkgOiBuZXcgRGF0ZShkYXlTdGFydCgpLmdldFRpbWUoKSAtIDI5ICogODY0MDAwMDApLAogIHRvOiBuZXcgRGF0ZShkYXlTdGFydChxLnRvKS5nZXRUaW1lKCkgKyA4NjQwMDAwMCksCn0pOwpjb25zdCBjc3ZDZWxsID0gKHY6IGFueSkgPT4geyBsZXQgcyA9IHYgPT0gbnVsbCA/ICcnIDogU3RyaW5nKHYpOyBpZiAoL15bPStcLUBcdFxyXS8udGVzdChzKSkgcyA9ICInIiArIHM7IHJldHVybiAvWyIsXG5dLy50ZXN0KHMpID8gJyInICsgcy5yZXBsYWNlKC8iL2csICciIicpICsgJyInIDogczsgfTsKY29uc3Qgc2VuZENzdiA9IChyZXM6IGFueSwgbmFtZTogc3RyaW5nLCBoZWFkZXI6IHN0cmluZ1tdLCByb3dzOiBhbnlbXVtdKSA9PiB7CiAgcmVzLnNldEhlYWRlcignQ29udGVudC1UeXBlJywgJ3RleHQvY3N2OyBjaGFyc2V0PXV0Zi04Jyk7CiAgcmVzLnNldEhlYWRlcignQ29udGVudC1EaXNwb3NpdGlvbicsIGBhdHRhY2htZW50OyBmaWxlbmFtZT0iJHtuYW1lfSJgKTsKICByZXMuc2VuZCgnXHVGRUZGJyArIFtoZWFkZXIuam9pbignLCcpLCAuLi5yb3dzLm1hcCgoeCkgPT4geC5tYXAoY3N2Q2VsbCkuam9pbignLCcpKV0uam9pbignXG4nKSk7Cn07CgovLyAtLS0tIFByb2ZpdCBieSBtZWRpY2luZSAobmV0IG9mIHJldHVybnM7IGl0ZW0gcHJpY2VzIGJlZm9yZSBiaWxsLWxldmVsIGRpc2NvdW50cykgLS0tLQphc3luYyBmdW5jdGlvbiBwcm9kdWN0cyhicmFuY2hJZDogbnVtYmVyLCBmcm9tOiBEYXRlLCB0bzogRGF0ZSkgewogIGNvbnN0IHJvd3MgPSBhd2FpdCBwcmlzbWEuJHF1ZXJ5UmF3PGFueVtdPihQcmlzbWEuc3FsYAogICAgU0VMRUNUIHNpLiJtZWRpY2luZUlkIiBBUyBpZCwgTUFYKHNpLiJuYW1lU25hcCIpIEFTIG5hbWUsCiAgICAgICAgICAgU1VNKHNpLiJxdHkiIC0gQ09BTEVTQ0Uoci5xLCAwKSkgQVMgcXR5LAogICAgICAgICAgIFNVTSgoc2kuInF0eSIgLSBDT0FMRVNDRShyLnEsIDApKSAqIHNpLiJ1bml0UHJpY2UiKSBBUyByZXZlbnVlLAogICAgICAgICAgIFNVTSgoc2kuInF0eSIgLSBDT0FMRVNDRShyLnEsIDApKSAqIHNpLiJjb3N0UHJpY2UiKSBBUyBjb3N0CiAgICBGUk9NICJTYWxlSXRlbSIgc2kKICAgIEpPSU4gIlNhbGUiIHMgT04gcy5pZCA9IHNpLiJzYWxlSWQiCiAgICBMRUZUIEpPSU4gKFNFTEVDVCAic2FsZUl0ZW1JZCIsIFNVTSgicXR5IikgQVMgcSBGUk9NICJTYWxlUmV0dXJuSXRlbSIgR1JPVVAgQlkgMSkgciBPTiByLiJzYWxlSXRlbUlkIiA9IHNpLmlkCiAgICBXSEVSRSBzLiJicmFuY2hJZCIgPSAke2JyYW5jaElkfSBBTkQgcy4iY3JlYXRlZEF0IiA+PSAke2Zyb219IEFORCBzLiJjcmVhdGVkQXQiIDwgJHt0b30KICAgIEdST1VQIEJZIHNpLiJtZWRpY2luZUlkIgogICAgSEFWSU5HIFNVTShzaS4icXR5IiAtIENPQUxFU0NFKHIucSwgMCkpID4gMAogICAgT1JERVIgQlkgU1VNKChzaS4icXR5IiAtIENPQUxFU0NFKHIucSwgMCkpICogKHNpLiJ1bml0UHJpY2UiIC0gc2kuImNvc3RQcmljZSIpKSBERVNDCiAgICBMSU1JVCAzMDBgKTsKICByZXR1cm4gcm93cy5tYXAoKHgpID0+IHsgY29uc3QgcmV2ZW51ZSA9IG51bSh4LnJldmVudWUpLCBjb3N0ID0gbnVtKHguY29zdCksIHByb2ZpdCA9IHJldmVudWUgLSBjb3N0OyByZXR1cm4geyBpZDogeC5pZCwgbmFtZTogeC5uYW1lLCBxdHk6IG51bSh4LnF0eSksIHJldmVudWUsIGNvc3QsIHByb2ZpdCwgbWFyZ2luOiByZXZlbnVlID8gKHByb2ZpdCAvIHJldmVudWUpICogMTAwIDogMCB9OyB9KTsKfQpyLmdldCgnL2FuYWx5dGljcy9wcm9kdWN0cycsIGF1dGgoLi4uUk9MRVMpLCB3cmFwKGFzeW5jIChyZXE6IGFueSwgcmVzOiBhbnkpID0+IHsKICBjb25zdCB7IGZyb20sIHRvIH0gPSByYW5nZShyZXEucXVlcnkpOwogIGNvbnN0IGl0ZW1zID0gYXdhaXQgcHJvZHVjdHMocmVxLnVzZXIuYnJhbmNoSWQsIGZyb20sIHRvKTsKICByZXMuanNvbih7IGl0ZW1zLCB0b3RhbHM6IHsgcmV2ZW51ZTogaXRlbXMucmVkdWNlKChzLCB4KSA9PiBzICsgeC5yZXZlbnVlLCAwKSwgcHJvZml0OiBpdGVtcy5yZWR1Y2UoKHMsIHgpID0+IHMgKyB4LnByb2ZpdCwgMCksIHF0eTogaXRlbXMucmVkdWNlKChzLCB4KSA9PiBzICsgeC5xdHksIDApIH0gfSk7Cn0pKTsKci5nZXQoJy9hbmFseXRpY3MvcHJvZHVjdHMuY3N2JywgYXV0aCguLi5ST0xFUyksIHdyYXAoYXN5bmMgKHJlcTogYW55LCByZXM6IGFueSkgPT4gewogIGNvbnN0IHsgZnJvbSwgdG8gfSA9IHJhbmdlKHJlcS5xdWVyeSk7CiAgY29uc3QgaXRlbXMgPSBhd2FpdCBwcm9kdWN0cyhyZXEudXNlci5icmFuY2hJZCwgZnJvbSwgdG8pOwogIHNlbmRDc3YocmVzLCAncHJvZml0LWJ5LW1lZGljaW5lLmNzdicsIFsnTWVkaWNpbmUnLCAnUXR5IHNvbGQnLCAnUmV2ZW51ZScsICdDb3N0JywgJ1Byb2ZpdCcsICdNYXJnaW4gJSddLCBpdGVtcy5tYXAoKHgpID0+IFt4Lm5hbWUsIHgucXR5LCB4LnJldmVudWUudG9GaXhlZCgyKSwgeC5jb3N0LnRvRml4ZWQoMiksIHgucHJvZml0LnRvRml4ZWQoMiksIHgubWFyZ2luLnRvRml4ZWQoMSldKSk7Cn0pKTsKCi8vIC0tLS0gRGVhZCBzdG9jazogc3RvY2sgb24gdGhlIHNoZWxmIHRoYXQgaGFzIG5vdCBzb2xkIGZvciBOIGRheXMgLS0tLQphc3luYyBmdW5jdGlvbiBkZWFkKGJyYW5jaElkOiBudW1iZXIsIGRheXM6IG51bWJlcikgewogIGNvbnN0IGN1dG9mZiA9IG5ldyBEYXRlKERhdGUubm93KCkgLSBkYXlzICogODY0MDAwMDApOwogIGNvbnN0IHJvd3MgPSBhd2FpdCBwcmlzbWEuJHF1ZXJ5UmF3PGFueVtdPihQcmlzbWEuc3FsYAogICAgU0VMRUNUIG0uaWQsIG0ubmFtZSwgbS5zdHJlbmd0aCwgU1VNKGIuImF2YWlsYWJsZVF0eSIpIEFTIHF0eSwgU1VNKGIuImF2YWlsYWJsZVF0eSIgKiBiLiJjb3N0UHJpY2UiKSBBUyB2YWx1ZSwgTUFYKGxzLiJsYXN0U29sZCIpIEFTICJsYXN0U29sZCIKICAgIEZST00gIkJhdGNoIiBiCiAgICBKT0lOICJNZWRpY2luZSIgbSBPTiBtLmlkID0gYi4ibWVkaWNpbmVJZCIKICAgIExFRlQgSk9JTiAoU0VMRUNUIHNpLiJtZWRpY2luZUlkIiwgTUFYKHMuImNyZWF0ZWRBdCIpIEFTICJsYXN0U29sZCIgRlJPTSAiU2FsZUl0ZW0iIHNpIEpPSU4gIlNhbGUiIHMgT04gcy5pZCA9IHNpLiJzYWxlSWQiIFdIRVJFIHMuImJyYW5jaElkIiA9ICR7YnJhbmNoSWR9IEdST1VQIEJZIDEpIGxzIE9OIGxzLiJtZWRpY2luZUlkIiA9IG0uaWQKICAgIFdIRVJFIGIuImJyYW5jaElkIiA9ICR7YnJhbmNoSWR9IEFORCBiLiJhdmFpbGFibGVRdHkiID4gMCBBTkQgYi4iZXhwaXJ5RGF0ZSIgPj0gJHt0b2RheURhdGUoKX0gQU5EIGIuInN0YXR1cyIgPSAnQUNUSVZFJwogICAgR1JPVVAgQlkgbS5pZCwgbS5uYW1lLCBtLnN0cmVuZ3RoCiAgICBIQVZJTkcgTUFYKGxzLiJsYXN0U29sZCIpIElTIE5VTEwgT1IgTUFYKGxzLiJsYXN0U29sZCIpIDwgJHtjdXRvZmZ9CiAgICBPUkRFUiBCWSBTVU0oYi4iYXZhaWxhYmxlUXR5IiAqIGIuImNvc3RQcmljZSIpIERFU0MKICAgIExJTUlUIDMwMGApOwogIHJldHVybiByb3dzLm1hcCgoeCkgPT4gKHsgaWQ6IHguaWQsIG5hbWU6IHgubmFtZSArICh4LnN0cmVuZ3RoID8gJyAnICsgeC5zdHJlbmd0aCA6ICcnKSwgcXR5OiBudW0oeC5xdHkpLCB2YWx1ZTogbnVtKHgudmFsdWUpLCBsYXN0U29sZDogeC5sYXN0U29sZCB9KSk7Cn0KY29uc3QgZGF5c09mID0gKHE6IGFueSkgPT4gTWF0aC5taW4oNzMwLCBNYXRoLm1heCg3LCBOdW1iZXIocS5kYXlzKSB8fCA5MCkpOwpyLmdldCgnL2FuYWx5dGljcy9kZWFkLXN0b2NrJywgYXV0aCguLi5ST0xFUyksIHdyYXAoYXN5bmMgKHJlcTogYW55LCByZXM6IGFueSkgPT4gewogIGNvbnN0IGl0ZW1zID0gYXdhaXQgZGVhZChyZXEudXNlci5icmFuY2hJZCwgZGF5c09mKHJlcS5xdWVyeSkpOwogIHJlcy5qc29uKHsgaXRlbXMsIHRvdGFsVmFsdWU6IGl0ZW1zLnJlZHVjZSgocywgeCkgPT4gcyArIHgudmFsdWUsIDApIH0pOwp9KSk7CnIuZ2V0KCcvYW5hbHl0aWNzL2RlYWQtc3RvY2suY3N2JywgYXV0aCguLi5ST0xFUyksIHdyYXAoYXN5bmMgKHJlcTogYW55LCByZXM6IGFueSkgPT4gewogIGNvbnN0IGl0ZW1zID0gYXdhaXQgZGVhZChyZXEudXNlci5icmFuY2hJZCwgZGF5c09mKHJlcS5xdWVyeSkpOwogIHNlbmRDc3YocmVzLCAnZGVhZC1zdG9jay5jc3YnLCBbJ01lZGljaW5lJywgJ1F0eSBvbiBzaGVsZicsICdWYWx1ZSBhdCBjb3N0JywgJ0xhc3Qgc29sZCddLCBpdGVtcy5tYXAoKHgpID0+IFt4Lm5hbWUsIHgucXR5LCB4LnZhbHVlLnRvRml4ZWQoMiksIHgubGFzdFNvbGQgPyBuZXcgRGF0ZSh4Lmxhc3RTb2xkKS50b0lTT1N0cmluZygpLnNsaWNlKDAsIDEwKSA6ICduZXZlciddKSk7Cn0pKTsKCi8vIC0tLS0gV2hlbiBkbyB3ZSBzZWxsPyBob3VyIG9mIGRheSBhbmQgZGF5IG9mIHdlZWsgKHN0b3JlIHRpbWUgem9uZSkgLS0tLQpyLmdldCgnL2FuYWx5dGljcy9wYXR0ZXJucycsIGF1dGgoLi4uUk9MRVMpLCB3cmFwKGFzeW5jIChyZXE6IGFueSwgcmVzOiBhbnkpID0+IHsKICBjb25zdCB7IGZyb20sIHRvIH0gPSByYW5nZShyZXEucXVlcnkpOwogIGNvbnN0IHR6ID0gKGF3YWl0IGdldFNldHRpbmdzKCkpLnRpbWV6b25lOwogIGNvbnN0IGJyYW5jaElkID0gcmVxLnVzZXIuYnJhbmNoSWQ7CiAgY29uc3QgW2hvdXJzLCBkYXlzXSA9IGF3YWl0IFByb21pc2UuYWxsKFsKICAgIHByaXNtYS4kcXVlcnlSYXc8YW55W10+KFByaXNtYS5zcWxgU0VMRUNUIEVYVFJBQ1QoSE9VUiBGUk9NICgiY3JlYXRlZEF0IiBBVCBUSU1FIFpPTkUgJ1VUQycgQVQgVElNRSBaT05FICR7dHp9KSk6OmludCBBUyBrLCBDT1VOVCgqKSBBUyBjLCBDT0FMRVNDRShTVU0oInRvdGFsIiksMCkgQVMgdCBGUk9NICJTYWxlIiBXSEVSRSAiYnJhbmNoSWQiID0gJHticmFuY2hJZH0gQU5EICJjcmVhdGVkQXQiID49ICR7ZnJvbX0gQU5EICJjcmVhdGVkQXQiIDwgJHt0b30gR1JPVVAgQlkgMWApLAogICAgcHJpc21hLiRxdWVyeVJhdzxhbnlbXT4oUHJpc21hLnNxbGBTRUxFQ1QgRVhUUkFDVChET1cgRlJPTSAoImNyZWF0ZWRBdCIgQVQgVElNRSBaT05FICdVVEMnIEFUIFRJTUUgWk9ORSAke3R6fSkpOjppbnQgQVMgaywgQ09VTlQoKikgQVMgYywgQ09BTEVTQ0UoU1VNKCJ0b3RhbCIpLDApIEFTIHQgRlJPTSAiU2FsZSIgV0hFUkUgImJyYW5jaElkIiA9ICR7YnJhbmNoSWR9IEFORCAiY3JlYXRlZEF0IiA+PSAke2Zyb219IEFORCAiY3JlYXRlZEF0IiA8ICR7dG99IEdST1VQIEJZIDFgKSwKICBdKTsKICBjb25zdCBmaWxsID0gKHJvd3M6IGFueVtdLCBuOiBudW1iZXIpID0+IEFycmF5LmZyb20oeyBsZW5ndGg6IG4gfSwgKF8sIGspID0+IHsgY29uc3QgeCA9IHJvd3MuZmluZCgoeSkgPT4gbnVtKHkuaykgPT09IGspOyByZXR1cm4geyBrLCBpbnZvaWNlczogbnVtKHg/LmMpLCB0b3RhbDogbnVtKHg/LnQpIH07IH0pOwogIHJlcy5qc29uKHsgaG91cnM6IGZpbGwoaG91cnMsIDI0KSwgd2Vla2RheXM6IGZpbGwoZGF5cywgNykgfSk7Cn0pKTsKCi8vIC0tLS0gU2FsZXMgYnkgY2F0ZWdvcnkgLS0tLQpyLmdldCgnL2FuYWx5dGljcy9jYXRlZ29yaWVzJywgYXV0aCguLi5ST0xFUyksIHdyYXAoYXN5bmMgKHJlcTogYW55LCByZXM6IGFueSkgPT4gewogIGNvbnN0IHsgZnJvbSwgdG8gfSA9IHJhbmdlKHJlcS5xdWVyeSk7CiAgY29uc3QgYnJhbmNoSWQgPSByZXEudXNlci5icmFuY2hJZDsKICBjb25zdCByb3dzID0gYXdhaXQgcHJpc21hLiRxdWVyeVJhdzxhbnlbXT4oUHJpc21hLnNxbGAKICAgIFNFTEVDVCBDT0FMRVNDRShjLiJuYW1lIiwgJ1VuY2F0ZWdvcmlzZWQnKSBBUyBuYW1lLCBTVU0oc2kuInF0eSIpIEFTIHF0eSwgU1VNKHNpLiJsaW5lVG90YWwiKSBBUyByZXZlbnVlLCBTVU0oc2kuImxpbmVUb3RhbCIgLSBzaS4iY29zdFByaWNlIiAqIHNpLiJxdHkiKSBBUyBwcm9maXQKICAgIEZST00gIlNhbGVJdGVtIiBzaQogICAgSk9JTiAiU2FsZSIgcyBPTiBzLmlkID0gc2kuInNhbGVJZCIKICAgIEpPSU4gIk1lZGljaW5lIiBtIE9OIG0uaWQgPSBzaS4ibWVkaWNpbmVJZCIKICAgIExFRlQgSk9JTiAiQ2F0ZWdvcnkiIGMgT04gYy5pZCA9IG0uImNhdGVnb3J5SWQiCiAgICBXSEVSRSBzLiJicmFuY2hJZCIgPSAke2JyYW5jaElkfSBBTkQgcy4iY3JlYXRlZEF0IiA+PSAke2Zyb219IEFORCBzLiJjcmVhdGVkQXQiIDwgJHt0b30KICAgIEdST1VQIEJZIDEgT1JERVIgQlkgU1VNKHNpLiJsaW5lVG90YWwiKSBERVNDYCk7CiAgcmVzLmpzb24ocm93cy5tYXAoKHgpID0+ICh7IG5hbWU6IHgubmFtZSwgcXR5OiBudW0oeC5xdHkpLCByZXZlbnVlOiBudW0oeC5yZXZlbnVlKSwgcHJvZml0OiBudW0oeC5wcm9maXQpIH0pKSk7Cn0pKTsK"};
+const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+const bak = path.join(ROOT, '_update_backup', stamp);
+let written = 0, backedUp = 0;
+for (const [rel, b64] of Object.entries(FILES)) {
+  const full = path.join(ROOT, rel);
+  const data = Buffer.from(b64, 'base64');
+  if (fs.existsSync(full)) {
+    if (fs.readFileSync(full).equals(data)) continue; // pehle se same
+    const b = path.join(bak, rel);
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.copyFileSync(full, b);
+    backedUp++;
+  }
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, data);
+  written++;
+}
+
+const APPENDS = [];
+for (const a of APPENDS) {
+  const full = path.join(ROOT, a.path);
+  const cur = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+  if (cur.includes(a.marker)) continue;
+  fs.writeFileSync(full, cur + (cur.endsWith('\n') || !cur ? '' : '\n') + a.text);
+  written++;
+}
+
+
+function patchFile(rel, steps) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) { console.log('WARNING: ' + rel + ' was not found - skipped.'); return; }
+  const orig = fs.readFileSync(full, 'utf8');
+  let t = orig;
+  for (const s of steps) {
+    if (s.skipIf && t.includes(s.skipIf)) continue;
+    if (!s.re.test(t)) { console.log('WARNING: could not patch ' + rel + ' automatically (' + s.label + ').\n         Please add manually: ' + s.manual); continue; }
+    t = s.sub !== undefined ? t.replace(s.re, s.sub) : t.replace(s.re, (line) => line + s.add);
+  }
+  if (t !== orig) {
+    const b = path.join(bak, rel);
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.writeFileSync(b, orig);
+    fs.writeFileSync(full, t);
+    backedUp++;
+    written++;
+    console.log('Patched ' + rel);
+  }
+}
+
+patchFile('src/app.ts', [
+  { label: 'import', skipIf: "routes/analytics", re: /^import \{ r as storeR \} from '\.\/routes\/store';.*$/m, add: "\nimport { r as analyticsR } from './routes/analytics';", manual: "import { r as analyticsR } from './routes/analytics';" },
+  { label: 'mount', skipIf: 'analyticsR]', re: /\]\.forEach\(/, sub: ', analyticsR].forEach(', manual: 'add analyticsR to the array of routers in the api.use(...) line' },
+]);
+console.log('\nNo database change is needed. Next: git add . / git commit / git push');
+
+console.log('Update complete: ' + written + ' files written/updated, ' + backedUp + ' old files backed up to ' + bak);
+console.log('Done. No database change needed. Next: git add . / git commit / git push');
