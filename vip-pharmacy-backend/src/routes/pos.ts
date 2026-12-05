@@ -26,6 +26,7 @@ r.post('/pos/checkout', auth(...GROUPS.sell), wrap(async (req: any, res: any) =>
   const saleId = await prisma.$transaction(async (tx) => {
     const meds = await tx.medicine.findMany({ where: { id: { in: [...merged.keys()] }, active: true } });
     if (meds.length !== merged.size) throw new HttpError(400, 'A medicine is missing or inactive');
+    if (b.customerId != null && !(await tx.customer.findFirst({ where: { id: b.customerId } }))) throw new HttpError(400, 'Customer not found');
     if (meds.some((m) => m.requiresPrescription) && !b.prescriptionVerified)
       throw new HttpError(422, 'A prescription medicine is in the cart: check the prescription and tick the confirmation first');
 

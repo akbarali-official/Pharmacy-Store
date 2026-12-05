@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
-import { prisma } from '../db';
+import { prisma, runWithTenant } from '../db';
 import { config } from '../config';
 import { wrap, HttpError, auth, GROUPS, audit } from '../middleware';
 import { decryptSecret, encryptSecret, newRecoveryCode, newSecret, otpauthUrl, sha256, verifyTotp } from '../totp';
@@ -29,7 +29,7 @@ async function failLogin(user: any) {
   const fails = (user.failedLogins || 0) + 1;
   const lock = fails >= MAX_FAILS;
   await sc.user.update({ where: { id: user.id }, data: { failedLogins: lock ? 0 : fails, lockedUntil: lock ? new Date(Date.now() + LOCK_MS) : null } });
-  await prisma.auditLog.create({ data: { userId: user.id, action: lock ? 'LOCKOUT' : 'LOGIN_FAIL', entity: 'User', entityId: String(user.id) } }).catch(() => {});
+  await prisma.auditLog.create({ data: { tenantId: user.tenantId, userId: user.id, action: lock ? 'LOCKOUT' : 'LOGIN_FAIL', entity: 'User', entityId: String(user.id) } }).catch(() => {});
 }
 const lockedMinutes = (u: any) => (u.lockedUntil && u.lockedUntil > new Date() ? Math.ceil((+u.lockedUntil - Date.now()) / 60000) : 0);
 
@@ -55,7 +55,7 @@ r.post('/auth/login', limiter, wrap(async (req: any, res: any) => {
   const user = await sc.user.findUnique({ where: { email: b.email.toLowerCase() } });
   if (!user || !user.active) {
     await bcrypt.compare(b.password, '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5N0Ks4eH9sQ9p0b1W5Qz7XoZyJ0v1lK'); // keep timing similar
-    await prisma.auditLog.create({ data: { action: 'LOGIN_FAIL', entity: 'User', meta: { email: b.email.toLowerCase() } } }).catch(() => {});
+    await prisma.auditLog.create({ data: { tenantId: 0, action: 'LOGIN_FAIL', entity: 'User', meta: { email: b.email.toLowerCase() } } }).catch(() => {});
     throw new HttpError(401, 'Incorrect email or password');
   }
   const mins = lockedMinutes(user);
@@ -81,7 +81,7 @@ r.post('/auth/login/2fa', limiter, wrap(async (req: any, res: any) => {
   const how = await checkSecondFactor(user, b.code);
   if (!how) { await failLogin(user); throw new HttpError(401, 'That code is not correct'); }
   await sc.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null, lastLoginAt: new Date() } });
-  if (how === 'recovery') await prisma.auditLog.create({ data: { userId: user.id, action: '2FA_RECOVERY_USED', entity: 'User', entityId: String(user.id) } }).catch(() => {});
+  if (how === 'recovery') await prisma.auditLog.create({ data: { tenantId: user.tenantId, userId: user.id, action: '2FA_RECOVERY_USED', entity: 'User', entityId: String(user.id) } }).catch(() => {});
   res.json({ token: sign(user), user: safe(user) });
 }));
 
@@ -118,10 +118,10 @@ r.post('/auth/forgot', mailLimiter, wrap(async (req: any, res: any) => {
   const token = randomBytes(32).toString('hex');
   await sc.passwordReset.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } }); // invalidate older links
   await sc.passwordReset.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 30 * 60 * 1000) } });
-  const store = esc((await getSettings()).storeName || 'Pharmacy');
+  const store = esc((await runWithTenant(user.tenantId ?? 1, () => getSettings())).storeName || 'Pharmacy');
   const link = `${appUrl()}/staff?reset=${token}`;
   await sendMail(user.email, `${store}: reset your password`, `<p>Hello ${esc(user.name)},</p><p>We received a request to reset your password. This link works once and expires in 30 minutes:</p><p><a href="${link}">Reset my password</a></p><p>If you did not ask for this, you can ignore this email — your password will not change.</p>`);
-  await prisma.auditLog.create({ data: { userId: user.id, action: 'PASSWORD_RESET_REQUEST', entity: 'User', entityId: String(user.id) } }).catch(() => {});
+  await prisma.auditLog.create({ data: { tenantId: user.tenantId, userId: user.id, action: 'PASSWORD_RESET_REQUEST', entity: 'User', entityId: String(user.id) } }).catch(() => {});
   res.json(generic);
 }));
 
@@ -131,8 +131,8 @@ r.post('/auth/reset', limiter, wrap(async (req: any, res: any) => {
   if (!row || row.usedAt || row.expiresAt < new Date()) throw new HttpError(400, 'This reset link is invalid or has expired. Please request a new one.');
   const claim = await sc.passwordReset.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
   if (claim.count === 0) throw new HttpError(400, 'This reset link has already been used.');
-  await sc.user.update({ where: { id: row.userId }, data: { passwordHash: await bcrypt.hash(b.password, 12), tokenVersion: { increment: 1 }, failedLogins: 0, lockedUntil: null, passwordChangedAt: new Date() } });
-  await prisma.auditLog.create({ data: { userId: row.userId, action: 'PASSWORD_RESET', entity: 'User', entityId: String(row.userId) } }).catch(() => {});
+  const ru = await sc.user.update({ where: { id: row.userId }, data: { passwordHash: await bcrypt.hash(b.password, 12), tokenVersion: { increment: 1 }, failedLogins: 0, lockedUntil: null, passwordChangedAt: new Date() } });
+  await prisma.auditLog.create({ data: { tenantId: ru.tenantId, userId: row.userId, action: 'PASSWORD_RESET', entity: 'User', entityId: String(row.userId) } }).catch(() => {});
   res.json({ ok: true });
 }));
 
