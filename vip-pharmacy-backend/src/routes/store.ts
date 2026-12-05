@@ -1,12 +1,20 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
-import { prisma, D } from '../db';
+import { prisma, prismaGlobal, tenantStore, currentTenantId, D } from '../db';
 import { auth, GROUPS, wrap, audit, HttpError, pageOf } from '../middleware';
 import { allocateFefo, takeFromBatch, nextNumber, sellableStock } from '../stock';
 import { getSettings } from './settings';
 
 export const r = Router();
+
+// Public shop: the pharmacy is chosen by ?shop=<slug> (or header x-shop). Default: "main" (pharmacy #1).
+r.use('/store', wrap(async (req: any, _res: any, next: any) => {
+  const slug = String(req.headers['x-shop'] || req.query.shop || 'main').toLowerCase().slice(0, 60);
+  const t = await prismaGlobal.tenant.findUnique({ where: { slug } });
+  if (!t || t.status !== 'ACTIVE') throw new HttpError(404, 'This pharmacy was not found');
+  tenantStore.run({ tenantId: t.id }, () => next());
+}));
 
 async function requireStore() {
   const s = await getSettings();
@@ -65,7 +73,7 @@ r.post('/store/orders', orderLimiter, wrap(async (req: any, res: any) => {
     const num = await nextNumber(tx, 'online');
     return tx.onlineOrder.create({
       data: {
-        orderNo: 'WEB-' + String(num).padStart(5, '0'), branchId: branch!.id, customerName: b.customerName, phone: b.phone.trim(), address: b.address, note: b.note,
+        orderNo: (currentTenantId() && currentTenantId() !== 1 ? 'W' + currentTenantId() + '-' : 'WEB-') + String(num).padStart(5, '0'), branchId: branch!.id, customerName: b.customerName, phone: b.phone.trim(), address: b.address, note: b.note,
         subtotal, deliveryFee: fee, total: subtotal.add(fee),
         items: { create: meds.map((m) => ({ medicineId: m.id, nameSnap: m.name + (m.strength ? ' ' + m.strength : ''), qty: merged.get(m.id)!, unitPrice: m.sellingPrice })) },
         history: { create: { status: 'NEW', note: 'Order received' } },

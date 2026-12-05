@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { prisma, D } from '../db';
+import { prisma, D, currentTenantId } from '../db';
 import { auth, GROUPS, wrap, audit, HttpError } from '../middleware';
 import { takeFromBatch, todayDate } from '../stock';
 
@@ -65,8 +65,8 @@ r.get('/branches/summary', auth(...OWNER), wrap(async (req: any, res: any) => {
   const [branches, sales, refunds, stock] = await Promise.all([
     prisma.branch.findMany({ where: { active: true }, orderBy: { id: 'asc' } }),
     prisma.sale.groupBy({ by: ['branchId'], where: { createdAt: { gte: from, lt: to } }, _sum: { total: true }, _count: true }),
-    prisma.$queryRaw<any[]>(Prisma.sql`SELECT s."branchId" AS bid, COALESCE(SUM(r."refundAmount"),0) AS v FROM "SaleReturn" r JOIN "Sale" s ON s.id = r."saleId" WHERE r."createdAt" >= ${from} AND r."createdAt" < ${to} GROUP BY 1`),
-    prisma.$queryRaw<any[]>(Prisma.sql`SELECT "branchId" AS bid, COALESCE(SUM("availableQty" * "costPrice"),0) AS v FROM "Batch" WHERE "status" = 'ACTIVE' AND "expiryDate" >= ${todayDate()} GROUP BY 1`),
+    prisma.$queryRaw<any[]>(Prisma.sql`SELECT s."branchId" AS bid, COALESCE(SUM(r."refundAmount"),0) AS v FROM "SaleReturn" r JOIN "Sale" s ON s.id = r."saleId" WHERE r."createdAt" >= ${from} AND r."createdAt" < ${to} AND s."tenantId" = ${currentTenantId() ?? 0} GROUP BY 1`),
+    prisma.$queryRaw<any[]>(Prisma.sql`SELECT "branchId" AS bid, COALESCE(SUM("availableQty" * "costPrice"),0) AS v FROM "Batch" WHERE "status" = 'ACTIVE' AND "expiryDate" >= ${todayDate()} AND "tenantId" = ${currentTenantId() ?? 0} GROUP BY 1`),
   ]);
   const rows = branches.map((b) => {
     const s = sales.find((x) => x.branchId === b.id);

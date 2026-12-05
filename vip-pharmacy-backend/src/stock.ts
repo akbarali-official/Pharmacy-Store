@@ -1,4 +1,4 @@
-import { prisma, Tx } from './db';
+import { prisma, Tx, currentTenantId } from './db';
 import { HttpError } from './middleware';
 
 // Date-only (UTC midnight) for today. A batch can be sold up to and including its expiry date.
@@ -40,7 +40,9 @@ export async function takeFromBatch(tx: Tx, batchId: number, qty: number) {
 }
 
 export async function nextNumber(tx: Tx, key: string) {
-  const c = await tx.counter.upsert({ where: { key }, update: { value: { increment: 1 } }, create: { key, value: 1 } });
+  const tid = currentTenantId();
+  const k = tid && tid !== 1 ? 't' + tid + ':' + key : key; // pharmacy #1 keeps its old counters
+  const c = await tx.counter.upsert({ where: { key: k }, update: { value: { increment: 1 } }, create: { key: k, value: 1 } });
   return c.value;
 }
 

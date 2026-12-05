@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-import { prisma } from './db';
+import { prisma, tenantStore } from './db';
 import { config } from './config';
 
 export class HttpError extends Error {
@@ -42,10 +42,10 @@ export function auth(...allowed: string[]) {
     req.user = user;
     const hb = Number(req.headers['x-branch-id']);
     if (hb && hb !== user.branchId && user.role === 'OWNER') {
-      const br = await prisma.branch.findFirst({ where: { id: hb, active: true } });
+      const br = await prisma.branch.findFirst({ where: { id: hb, active: true, tenantId: (user as any).tenantId ?? 1 } as any });
       if (br) req.user = { ...user, branchId: hb };
     }
-    next();
+    tenantStore.run({ tenantId: (user as any).tenantId ?? 1 }, () => next());
   });
 }
 

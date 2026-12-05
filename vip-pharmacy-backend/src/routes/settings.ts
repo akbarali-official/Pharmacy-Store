@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { prisma } from '../db';
+import { prisma, currentTenantId } from '../db';
 import { auth, GROUPS, wrap, audit } from '../middleware';
 
 export const DEFAULTS: Record<string, string> = {
@@ -21,15 +21,17 @@ export const DEFAULTS: Record<string, string> = {
 };
 
 export async function getSettings() {
-  const rows = await prisma.setting.findMany();
+  const p = currentTenantId() && currentTenantId() !== 1 ? 't' + currentTenantId() + ':' : '';
+  const rows = (await prisma.setting.findMany()).filter((r) => (p ? r.key.startsWith(p) : !r.key.includes(':')));
   const s = { ...DEFAULTS };
-  rows.forEach((r) => (s[r.key] = r.value));
+  rows.forEach((r) => (s[r.key.slice(p.length)] = r.value));
   return s;
 }
 export async function setSettings(values: Record<string, string>) {
   for (const [key, value] of Object.entries(values)) {
     if (!(key in DEFAULTS)) continue;
-    await prisma.setting.upsert({ where: { key }, update: { value: String(value) }, create: { key, value: String(value) } });
+    const k = currentTenantId() && currentTenantId() !== 1 ? 't' + currentTenantId() + ':' + key : key;
+    await prisma.setting.upsert({ where: { key: k }, update: { value: String(value) }, create: { key: k, value: String(value) } });
   }
 }
 
