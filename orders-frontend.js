@@ -1,0 +1,70 @@
+// VIP Pharmacy FRONTEND - New-order alerts (sound + badge) and one-click WhatsApp/call for online orders (frontend only)
+// Usage (inside the Pharmacy-Store folder):  node orders-frontend.js
+// This script only updates files. Any file it overwrites is first copied to the "_update_backup" folder.
+const fs = require('fs');
+const path = require('path');
+
+const NAME = 'vip-pharmacy-frontend';
+let ROOT = null;
+const here = process.cwd();
+try { if (JSON.parse(fs.readFileSync(path.join(here, 'package.json'), 'utf8')).name === NAME) ROOT = here; } catch (e) {}
+if (!ROOT && fs.existsSync(path.join(here, NAME, 'package.json'))) ROOT = path.join(here, NAME);
+if (!ROOT) { console.log('ERROR: folder "' + NAME + '" was not found. Run this script from the folder that contains ' + NAME + ' (Pharmacy-Store).'); process.exit(1); }
+
+const FILES = {"src/pages/Orders.tsx": "aW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7IGFwaSB9IGZyb20gJy4uL2FwaSc7CmltcG9ydCB7IHVzZUF1dGggfSBmcm9tICcuLi9hdXRoJzsKaW1wb3J0IHsgY29uZmlybUJveCwgZHQsIGZtdCwgcnVuLCBTdGF0ZSwgdXNlTG9hZCB9IGZyb20gJy4uL3VpJzsKCmNvbnN0IE5FWFQ6IFJlY29yZDxzdHJpbmcsIFtzdHJpbmcsIHN0cmluZ11bXT4gPSB7CiAgTkVXOiBbWydDT05GSVJNRUQnLCAnQ29uZmlybSAoZGVkdWN0cyBzdG9jayknXSwgWydSRUpFQ1RFRCcsICdSZWplY3QnXV0sCiAgQ09ORklSTUVEOiBbWydESVNQQVRDSEVEJywgJ0Rpc3BhdGNoJ10sIFsnQ0FOQ0VMTEVEJywgJ0NhbmNlbCddXSwKICBESVNQQVRDSEVEOiBbWydERUxJVkVSRUQnLCAnRGVsaXZlcmVkJ10sIFsnQ0FOQ0VMTEVEJywgJ0NhbmNlbCddXSwKfTsKCi8vIExvY2FsIG51bWJlcnMgKHN0YXJ0aW5nIHdpdGggMCkgYXJlIGNvbnZlcnRlZCB1c2luZyB0aGUgc3RvcmUncyBwaG9uZSBjb3VudHJ5IGNvZGUgKGRlZmF1bHQgOTIpCmNvbnN0IHdhTnVtID0gKHA6IHN0cmluZywgY2M6IHN0cmluZykgPT4geyBsZXQgZCA9IChwIHx8ICcnKS5yZXBsYWNlKC9cRC9nLCAnJyk7IGlmIChkLnN0YXJ0c1dpdGgoJzAwJykpIGQgPSBkLnNsaWNlKDIpOyBlbHNlIGlmIChkLnN0YXJ0c1dpdGgoJzAnKSkgZCA9IGNjICsgZC5zbGljZSgxKTsgcmV0dXJuIGQ7IH07CgpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBPcmRlcnMoKSB7CiAgY29uc3QgeyBzZXR0aW5ncyB9ID0gdXNlQXV0aCgpOwogIGNvbnN0IFtzdGF0dXMsIHNldFN0YXR1c10gPSB1c2VTdGF0ZSgnJyk7CiAgY29uc3QgeyBkYXRhLCBsb2FkaW5nLCBlcnJvciwgcmVsb2FkIH0gPSB1c2VMb2FkKCgpID0+IGFwaSgnL29yZGVycycgKyAoc3RhdHVzID8gJz9zdGF0dXM9JyArIHN0YXR1cyA6ICcnKSksIFtzdGF0dXNdKTsKICBjb25zdCBzdG9yZSA9IHNldHRpbmdzLnN0b3JlTmFtZSB8fCAnb3VyIHN0b3JlJzsKICBjb25zdCBjYyA9IHNldHRpbmdzLmNvdW50cnlDb2RlIHx8ICc5Mic7CgogIGNvbnN0IG1lc3NhZ2UgPSAobzogYW55KSA9PiB7CiAgICBjb25zdCB0b3RhbCA9IGZtdChvLnRvdGFsKSwgaGkgPSBgSGVsbG8gJHtvLmN1c3RvbWVyTmFtZX0sYDsKICAgIHN3aXRjaCAoby5zdGF0dXMpIHsKICAgICAgY2FzZSAnTkVXJzogcmV0dXJuIGAke2hpfSB3ZSByZWNlaXZlZCB5b3VyIG9yZGVyICR7by5vcmRlck5vfSAodG90YWwgJHt0b3RhbH0sIGNhc2ggb24gZGVsaXZlcnkpLiBXZSB3aWxsIGNvbmZpcm0gaXQgc2hvcnRseS4g4oCUICR7c3RvcmV9YDsKICAgICAgY2FzZSAnQ09ORklSTUVEJzogcmV0dXJuIGAke2hpfSB5b3VyIG9yZGVyICR7by5vcmRlck5vfSBpcyBjb25maXJtZWQgYW5kIGlzIGJlaW5nIHByZXBhcmVkLiBUb3RhbCAke3RvdGFsfSAoY2FzaCBvbiBkZWxpdmVyeSkuIOKAlCAke3N0b3JlfWA7CiAgICAgIGNhc2UgJ0RJU1BBVENIRUQnOiByZXR1cm4gYCR7aGl9IHlvdXIgb3JkZXIgJHtvLm9yZGVyTm99IGlzIG9uIGl0cyB3YXkuIFBsZWFzZSBrZWVwICR7dG90YWx9IHJlYWR5IGZvciB0aGUgZGVsaXZlcnkuIOKAlCAke3N0b3JlfWA7CiAgICAgIGNhc2UgJ0RFTElWRVJFRCc6IHJldHVybiBgJHtoaX0gdGhhbmsgeW91IGZvciBzaG9wcGluZyB3aXRoICR7c3RvcmV9ISBZb3VyIG9yZGVyICR7by5vcmRlck5vfSBoYXMgYmVlbiBkZWxpdmVyZWQuIFdlIGhvcGUgeW91IGZlZWwgYmV0dGVyIHNvb24uYDsKICAgICAgZGVmYXVsdDogcmV0dXJuIGAke2hpfSBzb3JyeSwgd2UgY291bGQgbm90IGNvbXBsZXRlIHlvdXIgb3JkZXIgJHtvLm9yZGVyTm99LiR7c2V0dGluZ3MucGhvbmUgPyBgIFBsZWFzZSBjYWxsIHVzIG9uICR7c2V0dGluZ3MucGhvbmV9LmAgOiAnJ30g4oCUICR7c3RvcmV9YDsKICAgIH0KICB9OwoKICBjb25zdCBtb3ZlID0gYXN5bmMgKG86IGFueSwgczogc3RyaW5nKSA9PiB7CiAgICBpZiAoWydSRUpFQ1RFRCcsICdDQU5DRUxMRUQnXS5pbmNsdWRlcyhzKSAmJiAhY29uZmlybUJveChgTWFyayBvcmRlciAke28ub3JkZXJOb30gYXMgJHtzfT9gKSkgcmV0dXJuOwogICAgaWYgKGF3YWl0IHJ1bigoKSA9PiBhcGkoYC9vcmRlcnMvJHtvLmlkfS9zdGF0dXNgLCB7IG1ldGhvZDogJ1BBVENIJywgYm9keTogeyBzdGF0dXM6IHMgfSB9KSwgJ1N0YXR1cyB1cGRhdGVkJykpIHJlbG9hZCgpOwogIH07CgogIHJldHVybiAoCiAgICA8PgogICAgICA8ZGl2IGNsYXNzTmFtZT0idG9wIj48aDE+T25saW5lIE9yZGVyczwvaDE+CiAgICAgICAgPHNlbGVjdCB2YWx1ZT17c3RhdHVzfSBvbkNoYW5nZT17KGUpID0+IHNldFN0YXR1cyhlLnRhcmdldC52YWx1ZSl9IHN0eWxlPXt7IHdpZHRoOiAxODAgfX0gYXJpYS1sYWJlbD0iU3RhdHVzIGZpbHRlciI+PG9wdGlvbiB2YWx1ZT0iIj5BbGw8L29wdGlvbj57WydORVcnLCAnQ09ORklSTUVEJywgJ0RJU1BBVENIRUQnLCAnREVMSVZFUkVEJywgJ0NBTkNFTExFRCcsICdSRUpFQ1RFRCddLm1hcCgocykgPT4gPG9wdGlvbiBrZXk9e3N9PntzfTwvb3B0aW9uPil9PC9zZWxlY3Q+CiAgICAgIDwvZGl2PgogICAgICA8cCBjbGFzc05hbWU9Im11dGVkIj5QYXltZW50IGlzIGN1cnJlbnRseSBDYXNoIG9uIERlbGl2ZXJ5IG9ubHkuIENvbmZpcm1pbmcgYW4gb3JkZXIgZGVkdWN0cyBzdG9jayB1c2luZyBGRUZPLCBzbyBQT1MgYW5kIG9ubGluZSBzYWxlcyBjYW5ub3Qgb3ZlcnNlbGwuIENhbmNlbGxpbmcgcmVzdG9yZXMgdGhlIHN0b2NrLiBVc2UgPGI+V2hhdHNBcHAgY3VzdG9tZXI8L2I+IHRvIHNlbmQgdGhlIGN1c3RvbWVyIGEgcmVhZHktbWFkZSB1cGRhdGUuPC9wPgogICAgICA8U3RhdGUgbG9hZGluZz17bG9hZGluZ30gZXJyb3I9e2Vycm9yfSAvPgogICAgICB7ZGF0YSAmJiBkYXRhLmxlbmd0aCA9PT0gMCAmJiA8cCBjbGFzc05hbWU9Im11dGVkIj5ObyBvcmRlcnMuPC9wPn0KICAgICAge2RhdGEgJiYgZGF0YS5tYXAoKG86IGFueSkgPT4gKAogICAgICAgIDxkaXYga2V5PXtvLmlkfSBjbGFzc05hbWU9ImNhcmQiIHN0eWxlPXt7IG1hcmdpbkJvdHRvbTogMTAgfX0+CiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icm93Ij48YiBjbGFzc05hbWU9Imdyb3ciPntvLm9yZGVyTm99PC9iPjxzcGFuIGNsYXNzTmFtZT17by5zdGF0dXMgPT09ICdORVcnID8gJ3RhZyBhbWJlcicgOiBbJ0NBTkNFTExFRCcsICdSRUpFQ1RFRCddLmluY2x1ZGVzKG8uc3RhdHVzKSA/ICd0YWcgcmVkJyA6ICd0YWcnfT57by5zdGF0dXN9PC9zcGFuPjwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9Im11dGVkIj57ZHQoby5jcmVhdGVkQXQpfSDCtyB7by5jdXN0b21lck5hbWV9IMK3IHtvLnBob25lfTwvZGl2PgogICAgICAgICAgPGRpdj57by5hZGRyZXNzfTwvZGl2PgogICAgICAgICAge28ubm90ZSAmJiA8ZGl2IGNsYXNzTmFtZT0ibXV0ZWQiPk5vdGU6IHtvLm5vdGV9PC9kaXY+fQogICAgICAgICAgPHVsPntvLml0ZW1zLm1hcCgoaTogYW55KSA9PiA8bGkga2V5PXtpLmlkfT57aS5uYW1lU25hcH0gw5cge2kucXR5fSDigJQge2ZtdChOdW1iZXIoaS51bml0UHJpY2UpICogaS5xdHkpfTwvbGk+KX08L3VsPgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9InJvdyI+PHNwYW4gY2xhc3NOYW1lPSJncm93IG11dGVkIj5EZWxpdmVyeSB7Zm10KG8uZGVsaXZlcnlGZWUpfTwvc3Bhbj48Yj5Ub3RhbCB7Zm10KG8udG90YWwpfSAoQ09EKTwvYj48L2Rpdj4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJyb3cgbXQiPgogICAgICAgICAgICB7KE5FWFRbby5zdGF0dXNdIHx8IFtdKS5tYXAoKFtzLCBsXSkgPT4gPGJ1dHRvbiBrZXk9e3N9IGNsYXNzTmFtZT17J2J0biBzbScgKyAoWydSRUpFQ1RFRCcsICdDQU5DRUxMRUQnXS5pbmNsdWRlcyhzKSA/ICcgZGFuZ2VyJyA6ICcnKX0gb25DbGljaz17KCkgPT4gbW92ZShvLCBzKX0+e2x9PC9idXR0b24+KX0KICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJncm93IiAvPgogICAgICAgICAgICA8YSBjbGFzc05hbWU9ImJ0biBzbSBzZWMiIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vcmVmZXJyZXIiIGhyZWY9e2BodHRwczovL3dhLm1lLyR7d2FOdW0oby5waG9uZSwgY2MpfT90ZXh0PSR7ZW5jb2RlVVJJQ29tcG9uZW50KG1lc3NhZ2UobykpfWB9PvCfkqwgV2hhdHNBcHAgY3VzdG9tZXI8L2E+CiAgICAgICAgICAgIDxhIGNsYXNzTmFtZT0iYnRuIHNtIHNlYyIgaHJlZj17YHRlbDoke28ucGhvbmV9YH0+8J+TniBDYWxsPC9hPgogICAgICAgICAgPC9kaXY+CiAgICAgICAgPC9kaXY+CiAgICAgICkpfQogICAgPC8+CiAgKTsKfQo=", "src/pages/OrderAlerts.tsx": "aW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnOwppbXBvcnQgeyB1c2VOYXZpZ2F0ZSB9IGZyb20gJ3JlYWN0LXJvdXRlci1kb20nOwppbXBvcnQgeyBhcGkgfSBmcm9tICcuLi9hcGknOwppbXBvcnQgeyB1c2VBdXRoIH0gZnJvbSAnLi4vYXV0aCc7CmltcG9ydCB7IHRvYXN0IH0gZnJvbSAnLi4vdWknOwoKY29uc3QgU0VMTCA9IFsnT1dORVInLCAnTUFOQUdFUicsICdQSEFSTUFDSVNUJywgJ0NBU0hJRVInXTsKY29uc3QgUE9MTF9NUyA9IDMwMDAwOwoKZnVuY3Rpb24gYmVlcCgpIHsKICB0cnkgewogICAgY29uc3QgQ3R4ID0gKHdpbmRvdyBhcyBhbnkpLkF1ZGlvQ29udGV4dCB8fCAod2luZG93IGFzIGFueSkud2Via2l0QXVkaW9Db250ZXh0OwogICAgY29uc3QgY3R4ID0gbmV3IEN0eCgpOyBjb25zdCBvID0gY3R4LmNyZWF0ZU9zY2lsbGF0b3IoKTsgY29uc3QgZyA9IGN0eC5jcmVhdGVHYWluKCk7CiAgICBvLnR5cGUgPSAnc2luZSc7IG8uZnJlcXVlbmN5LnZhbHVlID0gODgwOyBnLmdhaW4udmFsdWUgPSAwLjE1OyBvLmNvbm5lY3QoZyk7IGcuY29ubmVjdChjdHguZGVzdGluYXRpb24pOwogICAgby5zdGFydCgpOyBzZXRUaW1lb3V0KCgpID0+IHsgby5mcmVxdWVuY3kudmFsdWUgPSAxMTgwOyB9LCAxODApOyBzZXRUaW1lb3V0KCgpID0+IHsgby5zdG9wKCk7IGN0eC5jbG9zZSgpOyB9LCA0MjApOwogIH0gY2F0Y2ggeyAvKiBzb3VuZCBpcyBvcHRpb25hbCAoYnJvd3NlcnMgYmxvY2sgaXQgdW50aWwgdGhlIGZpcnN0IGNsaWNrKSAqLyB9Cn0KCi8vIFdhdGNoZXMgZm9yIG5ldyBvbmxpbmUgb3JkZXJzIGFuZCB0ZWxscyB0aGUgc3RhZmYgc3RyYWlnaHQgYXdheSAoc291bmQsIHRpdGxlIGFuZCBhIGZsb2F0aW5nIGJ1dHRvbikuCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIE9yZGVyQWxlcnRzKCkgewogIGNvbnN0IHsgdXNlciB9ID0gdXNlQXV0aCgpOwogIGNvbnN0IG5hdiA9IHVzZU5hdmlnYXRlKCk7CiAgY29uc3QgW2NvdW50LCBzZXRDb3VudF0gPSB1c2VTdGF0ZSgwKTsKICBjb25zdCBrbm93biA9IHVzZVJlZjxTZXQ8bnVtYmVyPiB8IG51bGw+KG51bGwpOwogIGNvbnN0IGJhc2VUaXRsZSA9IHVzZVJlZihkb2N1bWVudC50aXRsZSk7CgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBpZiAoIVNFTEwuaW5jbHVkZXModXNlci5yb2xlKSkgcmV0dXJuOwogICAgbGV0IHN0b3AgPSBmYWxzZTsKICAgIGNvbnN0IHRpY2sgPSBhc3luYyAoKSA9PiB7CiAgICAgIHRyeSB7CiAgICAgICAgY29uc3Qgcm93czogYW55W10gPSBhd2FpdCBhcGkoJy9vcmRlcnM/c3RhdHVzPU5FVycpOwogICAgICAgIGlmIChzdG9wKSByZXR1cm47CiAgICAgICAgc2V0Q291bnQocm93cy5sZW5ndGgpOwogICAgICAgIGlmIChrbm93bi5jdXJyZW50ID09PSBudWxsKSBrbm93bi5jdXJyZW50ID0gbmV3IFNldChyb3dzLm1hcCgobykgPT4gby5pZCkpOwogICAgICAgIGVsc2UgewogICAgICAgICAgY29uc3QgZnJlc2ggPSByb3dzLmZpbHRlcigobykgPT4gIWtub3duLmN1cnJlbnQhLmhhcyhvLmlkKSk7CiAgICAgICAgICBpZiAoZnJlc2gubGVuZ3RoKSB7IGJlZXAoKTsgdG9hc3QoYE5ldyBvbmxpbmUgb3JkZXI6ICR7ZnJlc2gubWFwKChvKSA9PiBvLm9yZGVyTm8pLmpvaW4oJywgJyl9YCk7IGZyZXNoLmZvckVhY2goKG8pID0+IGtub3duLmN1cnJlbnQhLmFkZChvLmlkKSk7IH0KICAgICAgICB9CiAgICAgIH0gY2F0Y2ggeyAvKiBvZmZsaW5lIG9yIGxvZ2dlZCBvdXQ6IHRyeSBhZ2FpbiBuZXh0IHRpbWUgKi8gfQogICAgfTsKICAgIHRpY2soKTsKICAgIGNvbnN0IHQgPSBzZXRJbnRlcnZhbCh0aWNrLCBQT0xMX01TKTsKICAgIHJldHVybiAoKSA9PiB7IHN0b3AgPSB0cnVlOyBjbGVhckludGVydmFsKHQpOyB9OwogIH0sIFt1c2VyLnJvbGVdKTsKCiAgdXNlRWZmZWN0KCgpID0+IHsKICAgIGlmIChjb3VudCA+IDApIGRvY3VtZW50LnRpdGxlID0gYCgke2NvdW50fSkgTmV3IG9ubGluZSBvcmRlcnNgOwogICAgZWxzZSBpZiAoZG9jdW1lbnQudGl0bGUuc3RhcnRzV2l0aCgnKCcpKSBkb2N1bWVudC50aXRsZSA9IGJhc2VUaXRsZS5jdXJyZW50OwogIH0sIFtjb3VudF0pOwoKICBpZiAoIVNFTEwuaW5jbHVkZXModXNlci5yb2xlKSB8fCBjb3VudCA9PT0gMCkgcmV0dXJuIG51bGw7CiAgcmV0dXJuICgKICAgIDxidXR0b24gY2xhc3NOYW1lPSJuby1wcmludCIgb25DbGljaz17KCkgPT4gbmF2KCcvc3RhZmYvb3JkZXJzJyl9IGFyaWEtbGFiZWw9e2Ake2NvdW50fSBuZXcgb25saW5lIG9yZGVyc2B9CiAgICAgIHN0eWxlPXt7IHBvc2l0aW9uOiAnZml4ZWQnLCBsZWZ0OiAxNiwgYm90dG9tOiAxNiwgekluZGV4OiA5MCwgYm9yZGVyOiAwLCBjdXJzb3I6ICdwb2ludGVyJywgYmFja2dyb3VuZDogJyNjOTk2MmInLCBjb2xvcjogJyMyYjFmMDAnLCBmb250V2VpZ2h0OiA3MDAsIHBhZGRpbmc6ICcuN3JlbSAxcmVtJywgYm9yZGVyUmFkaXVzOiAxNCwgYm94U2hhZG93OiAnMCAxMHB4IDI4cHggcmdiYSgwLDAsMCwuMyknIH19PgogICAgICDwn5uSIHtjb3VudH0gbmV3IG9ubGluZSBvcmRlcntjb3VudCA+IDEgPyAncycgOiAnJ30g4oCUIG9wZW4KICAgIDwvYnV0dG9uPgogICk7Cn0K"};
+const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+const bak = path.join(ROOT, '_update_backup', stamp);
+let written = 0, backedUp = 0;
+for (const [rel, b64] of Object.entries(FILES)) {
+  const full = path.join(ROOT, rel);
+  const data = Buffer.from(b64, 'base64');
+  if (fs.existsSync(full)) {
+    if (fs.readFileSync(full).equals(data)) continue; // pehle se same
+    const b = path.join(bak, rel);
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.copyFileSync(full, b);
+    backedUp++;
+  }
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, data);
+  written++;
+}
+
+const APPENDS = [];
+for (const a of APPENDS) {
+  const full = path.join(ROOT, a.path);
+  const cur = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+  if (cur.includes(a.marker)) continue;
+  fs.writeFileSync(full, cur + (cur.endsWith('\n') || !cur ? '' : '\n') + a.text);
+  written++;
+}
+
+
+function patchFile(rel, steps) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) { console.log('WARNING: ' + rel + ' was not found - skipped.'); return; }
+  const orig = fs.readFileSync(full, 'utf8');
+  let t = orig;
+  for (const s of steps) {
+    if (s.skipIf && t.includes(s.skipIf)) continue;
+    if (!s.re.test(t)) { console.log('WARNING: could not patch ' + rel + ' automatically (' + s.label + ').\n         Please add manually: ' + s.manual); continue; }
+    t = s.sub !== undefined ? t.replace(s.re, s.sub) : t.replace(s.re, (line) => line + s.add);
+  }
+  if (t !== orig) {
+    const b = path.join(bak, rel);
+    fs.mkdirSync(path.dirname(b), { recursive: true });
+    fs.writeFileSync(b, orig);
+    fs.writeFileSync(full, t);
+    backedUp++;
+    written++;
+    console.log('Patched ' + rel);
+  }
+}
+
+patchFile('src/App.tsx', [
+  { label: 'import', skipIf: 'pages/OrderAlerts', re: /^import Reports from .*$/m, add: "\nimport OrderAlerts from './pages/OrderAlerts';", manual: "import OrderAlerts from './pages/OrderAlerts';" },
+  { label: 'alerts', skipIf: '<OrderAlerts', re: /^\s*<div className="brand">.*<\/div>$/m, add: "\n          <OrderAlerts />", manual: 'add <OrderAlerts /> under the brand line of the side menu' },
+]);
+
+console.log('Update complete: ' + written + ' files written/updated, ' + backedUp + ' old files backed up to ' + bak);
+console.log('Done. Refresh the browser (Ctrl+F5). No backend or database change is needed.');

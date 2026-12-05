@@ -36,6 +36,7 @@ import Customers from './pages/Customers';
 import Credit from './pages/Credit';
 import Finance from './pages/Finance';
 import Reports from './pages/Reports';
+import OrderAlerts from './pages/OrderAlerts';
 import Analytics from './pages/Analytics';
 import Prescriptions from './pages/Prescriptions';
 import Security from './pages/Security';
@@ -101,6 +102,7 @@ function Staff() {
       <div className="layout">
         <nav className="side" aria-label="Main menu">
           <div className="brand">{settings.storeName || 'VIP Pharmacy POS'}</div>
+          <OrderAlerts />
           <IdleGuard />
           <BranchSwitcher />
           {NAV.filter(([, , roles]) => can(user, roles)).map(([to, label, , Icon]) => (
