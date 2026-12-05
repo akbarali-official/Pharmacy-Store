@@ -46,8 +46,9 @@ enum OrderStatus {
 }
 
 model Branch {
+  tenantId Int @default(1)
   id        Int      @id @default(autoincrement())
-  name      String   @unique
+  name      String
   address   String?
   phone     String?
   active    Boolean  @default(true)
@@ -59,9 +60,12 @@ model Branch {
   expenses  Expense[]
   sessions  CashSession[]
   orders    OnlineOrder[]
+  @@unique([tenantId, name])
+  @@index([tenantId])
 }
 
 model User {
+  tenantId Int @default(1)
   twoFactorSecret   String?
   twoFactorEnabled  Boolean   @default(false)
   recoveryCodes     Json?
@@ -84,16 +88,21 @@ model User {
   expenses     Expense[]
   returns      SaleReturn[]
   purchases    Purchase[]
+  @@index([tenantId])
 }
 
 model Category {
+  tenantId Int @default(1)
   id        Int        @id @default(autoincrement())
-  name      String     @unique
+  name      String
   active    Boolean    @default(true)
   medicines Medicine[]
+  @@unique([tenantId, name])
+  @@index([tenantId])
 }
 
 model Medicine {
+  tenantId Int @default(1)
   id                   Int      @id @default(autoincrement())
   name                 String
   genericName          String?
@@ -101,8 +110,8 @@ model Medicine {
   strength             String?
   form                 String?
   manufacturer         String?
-  barcode              String?  @unique
-  sku                  String   @unique
+  barcode              String?
+  sku                  String
   packSize             String?
   unit                 String   @default("pcs")
   purchasePrice        Decimal  @db.Decimal(12, 2)
@@ -123,9 +132,13 @@ model Medicine {
 
   @@index([name])
   @@index([genericName])
+  @@unique([tenantId, barcode])
+  @@unique([tenantId, sku])
+  @@index([tenantId])
 }
 
 model Batch {
+  tenantId Int @default(1)
   stockCountItems StockCountItem[]
   purchaseReturnItems PurchaseReturnItem[]
   id           Int      @id @default(autoincrement())
@@ -146,9 +159,11 @@ model Batch {
 
   @@unique([medicineId, branchId, batchNo])
   @@index([medicineId, branchId, expiryDate])
+  @@index([tenantId])
 }
 
 model StockMovement {
+  tenantId Int @default(1)
   id         Int      @id @default(autoincrement())
   batchId    Int
   batch      Batch    @relation(fields: [batchId], references: [id])
@@ -165,13 +180,15 @@ model StockMovement {
   @@index([batchId])
   @@index([refType, refId])
   @@index([createdAt])
+  @@index([tenantId])
 }
 
 model Supplier {
+  tenantId Int @default(1)
   payments        SupplierPayment[]
   purchaseReturns PurchaseReturn[]
   id           Int        @id @default(autoincrement())
-  name         String     @unique
+  name         String
   phone        String?
   email        String?
   address      String?
@@ -179,9 +196,12 @@ model Supplier {
   notes        String?
   active       Boolean    @default(true)
   purchases    Purchase[]
+  @@unique([tenantId, name])
+  @@index([tenantId])
 }
 
 model Purchase {
+  tenantId Int @default(1)
   id           Int            @id @default(autoincrement())
   supplierId   Int
   supplier     Supplier       @relation(fields: [supplierId], references: [id])
@@ -197,6 +217,7 @@ model Purchase {
   createdBy    User           @relation(fields: [createdById], references: [id])
   createdAt    DateTime       @default(now())
   items        PurchaseItem[]
+  @@index([tenantId])
 }
 
 model PurchaseItem {
@@ -212,16 +233,19 @@ model PurchaseItem {
 }
 
 model Customer {
+  tenantId Int @default(1)
   creditLimit Decimal @default(0) @db.Decimal(12, 2)
   ledger      CustomerLedger[]
   id        Int      @id @default(autoincrement())
   name      String
-  phone     String?  @unique
+  phone     String?
   email     String?
   address   String?
   notes     String?
   createdAt DateTime @default(now())
   sales     Sale[]
+  @@unique([tenantId, phone])
+  @@index([tenantId])
 }
 
 model Counter {
@@ -230,6 +254,7 @@ model Counter {
 }
 
 model CashSession {
+  tenantId Int @default(1)
   id           Int       @id @default(autoincrement())
   branchId     Int
   branch       Branch    @relation(fields: [branchId], references: [id])
@@ -246,11 +271,13 @@ model CashSession {
   sales        Sale[]
   returns      SaleReturn[]
   expenses     Expense[]
+  @@index([tenantId])
 }
 
 model Sale {
+  tenantId Int @default(1)
   id            Int          @id @default(autoincrement())
-  invoiceNo     String       @unique
+  invoiceNo     String
   branchId      Int
   branch        Branch       @relation(fields: [branchId], references: [id])
   cashierId     Int
@@ -271,6 +298,8 @@ model Sale {
   returns       SaleReturn[]
 
   @@index([createdAt])
+  @@unique([tenantId, invoiceNo])
+  @@index([tenantId])
 }
 
 model SaleItem {
@@ -302,6 +331,7 @@ model Payment {
 }
 
 model SaleReturn {
+  tenantId Int @default(1)
   id            Int          @id @default(autoincrement())
   saleId        Int
   sale          Sale         @relation(fields: [saleId], references: [id])
@@ -314,6 +344,7 @@ model SaleReturn {
   reason        String?
   createdAt     DateTime     @default(now())
   items         SaleReturnItem[]
+  @@index([tenantId])
 }
 
 model SaleReturnItem {
@@ -328,6 +359,7 @@ model SaleReturnItem {
 }
 
 model Expense {
+  tenantId Int @default(1)
   id            Int          @id @default(autoincrement())
   branchId      Int
   branch        Branch       @relation(fields: [branchId], references: [id])
@@ -343,6 +375,7 @@ model Expense {
   createdAt     DateTime     @default(now())
 
   @@index([date])
+  @@index([tenantId])
 }
 
 model Setting {
@@ -351,6 +384,7 @@ model Setting {
 }
 
 model AuditLog {
+  tenantId Int @default(1)
   id        Int      @id @default(autoincrement())
   userId    Int?
   action    String
@@ -360,9 +394,11 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+  @@index([tenantId])
 }
 
 model OnlineOrder {
+  tenantId Int @default(1)
   id            Int               @id @default(autoincrement())
   orderNo       String            @unique
   branchId      Int
@@ -382,6 +418,7 @@ model OnlineOrder {
   history       OrderHistory[]
 
   @@index([status])
+  @@index([tenantId])
 }
 
 model OnlineOrderItem {
@@ -407,6 +444,7 @@ model OrderHistory {
 
 // ---- Phase 3: supplier accounts and purchase returns ----
 model SupplierPayment {
+  tenantId Int @default(1)
   id          Int       @id @default(autoincrement())
   supplierId  Int
   supplier    Supplier  @relation(fields: [supplierId], references: [id])
@@ -420,9 +458,11 @@ model SupplierPayment {
   createdAt   DateTime  @default(now())
 
   @@index([supplierId])
+  @@index([tenantId])
 }
 
 model PurchaseReturn {
+  tenantId Int @default(1)
   id         Int                  @id @default(autoincrement())
   supplierId Int
   supplier   Supplier             @relation(fields: [supplierId], references: [id])
@@ -434,6 +474,7 @@ model PurchaseReturn {
   items      PurchaseReturnItem[]
 
   @@index([supplierId])
+  @@index([tenantId])
 }
 
 model PurchaseReturnItem {
@@ -448,6 +489,7 @@ model PurchaseReturnItem {
 
 // ---- Customer credit (udhaar) ----
 model CustomerLedger {
+  tenantId Int @default(1)
   id            Int       @id @default(autoincrement())
   customerId    Int
   customer      Customer  @relation(fields: [customerId], references: [id])
@@ -463,10 +505,12 @@ model CustomerLedger {
 
   @@index([customerId])
   @@index([cashSessionId])
+  @@index([tenantId])
 }
 
 // ---- Stock count (physical inventory) ----
 model StockCount {
+  tenantId Int @default(1)
   id            Int              @id @default(autoincrement())
   branchId      Int
   userId        Int
@@ -481,6 +525,7 @@ model StockCount {
   items         StockCountItem[]
 
   @@index([branchId, status])
+  @@index([tenantId])
 }
 
 model StockCountItem {
@@ -498,6 +543,7 @@ model StockCountItem {
 
 // ---- Stock transfers between branches ----
 model StockTransfer {
+  tenantId Int @default(1)
   id           Int                 @id @default(autoincrement())
   fromBranchId Int
   toBranchId   Int
@@ -511,6 +557,7 @@ model StockTransfer {
 
   @@index([fromBranchId])
   @@index([toBranchId])
+  @@index([tenantId])
 }
 
 model StockTransferItem {
@@ -539,6 +586,7 @@ model PasswordReset {
 
 // ---- Prescription register ----
 model PrescriptionLog {
+  tenantId Int @default(1)
   id               Int       @id @default(autoincrement())
   branchId         Int
   userId           Int
@@ -559,4 +607,14 @@ model PrescriptionLog {
 
   @@index([branchId, createdAt])
   @@index([patientName])
+  @@index([tenantId])
+}
+
+// ---- Multi-tenant: one row per pharmacy business ----
+model Tenant {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
 }
