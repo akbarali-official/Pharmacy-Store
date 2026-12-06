@@ -8,7 +8,7 @@
   :root { --bg:#f4f7f6; --card:#fff; --ink:#12302b; --muted:#5b6f6a; --line:#d5e0dd; --brand:#0f5c4d; --err:#b3261e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0e1b18; --card:#14262266; --ink:#e6f2ef; --muted:#9bb3ad; --line:#2a423d; --brand:#37b39b; --err:#ff8a80; } }
   * { box-sizing: border-box; }
-    [hidden] {display: none !important; }
+  [hidden] { display: none !important; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width: 460px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { font-size: 1.4rem; margin: 8px 0 4px; }
@@ -40,30 +40,7 @@
   </form>
   <p id="msg" role="status"></p>
 </main>
-<script>
-(function () {
-  var API = 'https://pharmacy-store-nine-wheat.vercel.app/api/v1';
-  var f = document.getElementById('f'), msg = document.getElementById('msg'), note = document.getElementById('note'), go = document.getElementById('go');
-  function say(t, err) { msg.textContent = t; msg.className = err ? 'err' : ''; }
-  fetch(API + '/signup/config').then(function (r) { return r.json(); }).then(function (c) {
-    if (c.mode === 'open' || c.mode === 'approval') { f.hidden = false; if (c.mode === 'approval') note.textContent = 'New accounts are reviewed before they are activated.'; }
-    else { note.textContent = 'Sign-up is not open yet. Please check back soon.'; }
-  }).catch(function () { note.textContent = 'Cannot reach the server right now. Please try again later.'; });
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = function (id) { return document.getElementById(id).value.trim(); };
-    if (document.getElementById('password').value !== document.getElementById('password2').value) { say('The two passwords do not match.', true); return; }
-    go.disabled = true; say('Creating your account...');
-    fetch(API + '/signup', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ storeName: v('storeName'), ownerName: v('ownerName'), email: v('email'), phone: v('phone') || undefined, password: document.getElementById('password').value })
-    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
-      if (!x.ok) { say(x.j.error || 'Something went wrong.', true); go.disabled = false; return; }
-      f.hidden = true;
-      say(x.j.status === 'ACTIVE' ? 'Your account is ready. Sign in at /staff with your email and password.' : 'Thank you! Your account was received and will be activated after review.');
-    }).catch(function () { say('Cannot reach the server. Please try again.', true); go.disabled = false; });
-  });
-})();
-</script>
+<noscript><p>Please turn on JavaScript to create an account.</p></noscript>
+<script src="/signup.js"></script>
 </body>
 </html>

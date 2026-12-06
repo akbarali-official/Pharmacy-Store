@@ -12,7 +12,7 @@
 //  * security.ts   : login says so clearly (after the password is verified)
 //  * routes/signup.ts (new): POST /signup, GET /signup/config, GET+PATCH /platform/tenants (you only)
 //  * app.ts        : mounts the new routes
-//  * vip-pharmacy-frontend/public/signup.html (new): standalone sign-up page, served at /signup.html
+//  * vip-pharmacy-frontend/public/signup.html + signup.js (new): standalone sign-up page, served at /signup.html
 // Atomic: if ANY anchor is not found nothing is written. Backups: _update_backup/<timestamp>/.
 
 const fs = require('fs');
@@ -120,6 +120,7 @@ const SIGNUP_HTML = `<!doctype html>
   :root { --bg:#f4f7f6; --card:#fff; --ink:#12302b; --muted:#5b6f6a; --line:#d5e0dd; --brand:#0f5c4d; --err:#b3261e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0e1b18; --card:#14262266; --ink:#e6f2ef; --muted:#9bb3ad; --line:#2a423d; --brand:#37b39b; --err:#ff8a80; } }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width: 460px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { font-size: 1.4rem; margin: 8px 0 4px; }
@@ -151,15 +152,26 @@ const SIGNUP_HTML = `<!doctype html>
   </form>
   <p id="msg" role="status"></p>
 </main>
-<script>
-(function () {
+<noscript><p>Please turn on JavaScript to create an account.</p></noscript>
+<script src="/signup.js"></script>
+</body>
+</html>
+`;
+
+const SIGNUP_JS = `(function () {
   var API = '__API__';
-  var f = document.getElementById('f'), msg = document.getElementById('msg'), note = document.getElementById('note'), go = document.getElementById('go');
+  var note = document.getElementById('note');
+  window.addEventListener('error', function (e) { if (note) note.textContent = 'Page error: ' + e.message; });
+  var f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
   function say(t, err) { msg.textContent = t; msg.className = err ? 'err' : ''; }
-  fetch(API + '/signup/config').then(function (r) { return r.json(); }).then(function (c) {
-    if (c.mode === 'open' || c.mode === 'approval') { f.hidden = false; if (c.mode === 'approval') note.textContent = 'New accounts are reviewed before they are activated.'; }
+  note.textContent = 'Checking...';
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+  fetch(API + '/signup/config', ctl ? { signal: ctl.signal } : undefined).then(function (r) { return r.json(); }).then(function (c) {
+    clearTimeout(timer);
+    if (c.mode === 'open' || c.mode === 'approval') { f.hidden = false; note.textContent = c.mode === 'approval' ? 'New accounts are reviewed before they are activated.' : 'Set up your own pharmacy system in a minute.'; }
     else { note.textContent = 'Sign-up is not open yet. Please check back soon.'; }
-  }).catch(function () { note.textContent = 'Cannot reach the server right now. Please try again later.'; });
+  }).catch(function () { clearTimeout(timer); note.textContent = 'Cannot reach the server right now. Please try again later.'; });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (id) { return document.getElementById(id).value.trim(); };
@@ -175,9 +187,6 @@ const SIGNUP_HTML = `<!doctype html>
     }).catch(function () { say('Cannot reach the server. Please try again.', true); go.disabled = false; });
   });
 })();
-</script>
-</body>
-</html>
 `;
 
 // ---------------- edits to existing files ----------------
@@ -277,6 +286,7 @@ for (const e of EDITS) {
 const newFiles = [
   { p: path.join(SRC, 'routes', 'signup.ts'), text: SIGNUP_TS },
   { p: path.join(FE, 'public', 'signup.html'), text: SIGNUP_HTML.replace('__API__', api) },
+  { p: path.join(FE, 'public', 'signup.js'), text: SIGNUP_JS.replace('__API__', api) },
 ];
 const toCreate = newFiles.filter((n) => !fs.existsSync(n.p));
 
