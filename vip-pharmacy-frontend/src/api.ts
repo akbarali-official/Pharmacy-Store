@@ -1,6 +1,15 @@
 const BASE: string = (import.meta as any).env.VITE_API_URL || 'http://localhost:4000/api/v1';
 export const getToken = () => localStorage.getItem('vip_token');
 export const branchHeader = (): Record<string, string> => { try { const b = localStorage.getItem('vip_branch'); return b ? { 'X-Branch-Id': b } : {}; } catch { return {}; } };
+// Which pharmacy's customer shop is this? ?shop=<slug> in the link (remembered for this browser tab).
+export const shopHeader = (): Record<string, string> => {
+  try {
+    const q = new URLSearchParams(location.search).get('shop');
+    if (q && /^[a-z0-9-]{1,60}$/i.test(q)) sessionStorage.setItem('vip_shop', q.toLowerCase());
+    const s = sessionStorage.getItem('vip_shop');
+    return s ? { 'X-Shop': s } : {};
+  } catch { return {}; }
+};
 export const setToken = (t: string | null) => (t ? localStorage.setItem('vip_token', t) : localStorage.removeItem('vip_token'));
 
 export async function api(path: string, opt: { method?: string; body?: any } = {}): Promise<any> {
@@ -9,7 +18,7 @@ export async function api(path: string, opt: { method?: string; body?: any } = {
   try {
     res = await fetch(BASE + path, {
       method: opt.method || 'GET',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...branchHeader() },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...branchHeader(), ...shopHeader() },
       body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined,
     });
   } catch {
