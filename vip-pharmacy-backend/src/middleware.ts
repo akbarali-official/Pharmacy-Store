@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-import { prisma, tenantStore } from './db';
+import { prisma, prismaGlobal, tenantStore } from './db';
 import { config } from './config';
 
 export class HttpError extends Error {
@@ -66,6 +66,27 @@ export function errorHandler(err: any, _req: Request, res: Response, _next: Next
   console.error('ERROR:', err?.message); // request bodies and passwords are never logged
   res.status(500).json({ error: 'Something went wrong on the server' });
 }
+
+// Public GET routes used by both staff and customers: use the signed-in user's pharmacy if a valid token is sent,
+// otherwise the shop chosen by ?shop=<slug> (or header x-shop). Default: "main" (pharmacy #1).
+export const publicTenant = wrap(async (req: any, _res: Response, next: NextFunction) => {
+  let tenantId: number | undefined;
+  const h = req.headers.authorization || '';
+  if (h.startsWith('Bearer ')) {
+    try {
+      const payload: any = jwt.verify(h.slice(7), config.jwtSecret);
+      const u = await prismaGlobal.user.findUnique({ where: { id: payload.uid }, select: { tenantId: true, active: true } });
+      if (u && u.active) tenantId = u.tenantId;
+    } catch { /* not signed in: fall back to the shop slug */ }
+  }
+  if (tenantId == null) {
+    const slug = String(req.headers['x-shop'] || req.query.shop || 'main').toLowerCase().slice(0, 60);
+    const t = await prismaGlobal.tenant.findUnique({ where: { slug } });
+    if (!t || t.status !== 'ACTIVE') throw new HttpError(404, 'This pharmacy was not found');
+    tenantId = t.id;
+  }
+  tenantStore.run({ tenantId }, () => next());
+});
 
 export const pageOf = (q: any) => {
   const page = Math.max(1, Number(q.page) || 1);

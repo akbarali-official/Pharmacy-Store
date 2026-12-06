@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db';
-import { auth, GROUPS, wrap, audit, HttpError, pageOf } from '../middleware';
+import { auth, GROUPS, wrap, audit, HttpError, pageOf, publicTenant } from '../middleware';
 import { sellableStock } from '../stock';
 
 export const r = Router();
 
 // ---- Categories ----
-r.get('/categories', wrap(async (_req: any, res: any) => res.json(await prisma.category.findMany({ where: { active: true }, orderBy: { name: 'asc' } }))));
+r.get('/categories', publicTenant, wrap(async (_req: any, res: any) => res.json(await prisma.category.findMany({ where: { active: true }, orderBy: { name: 'asc' } }))));
 r.post('/categories', auth(...GROUPS.stock), wrap(async (req: any, res: any) => {
   const b = z.object({ name: z.string().min(2).max(60) }).parse(req.body);
   const c = await prisma.category.create({ data: { name: b.name } });
@@ -57,6 +57,7 @@ r.get('/medicines', auth(...GROUPS.all), wrap(async (req: any, res: any) => {
 
 r.post('/medicines', auth(...GROUPS.stock), wrap(async (req: any, res: any) => {
   const b = medSchema.parse(req.body);
+  if (b.categoryId != null && !(await prisma.category.findFirst({ where: { id: b.categoryId } }))) throw new HttpError(400, 'Category not found');
   if (!b.force) {
     const dup = await prisma.medicine.findFirst({ where: { name: { equals: b.name, mode: 'insensitive' }, strength: b.strength ?? null, form: b.form ?? null, active: true } });
     if (dup) throw new HttpError(409, `This medicine may already exist: "${dup.name}". Tick "force" to create it anyway.`);
@@ -70,6 +71,7 @@ r.post('/medicines', auth(...GROUPS.stock), wrap(async (req: any, res: any) => {
 r.patch('/medicines/:id', auth(...GROUPS.stock), wrap(async (req: any, res: any) => {
   const id = Number(req.params.id);
   const { force, sku, ...data } = medSchema.partial().parse(req.body);
+  if (data.categoryId != null && !(await prisma.category.findFirst({ where: { id: data.categoryId } }))) throw new HttpError(400, 'Category not found');
   const old = await prisma.medicine.findUnique({ where: { id } });
   if (!old) throw new HttpError(404, 'Medicine not found');
   const m = await prisma.medicine.update({ where: { id }, data });

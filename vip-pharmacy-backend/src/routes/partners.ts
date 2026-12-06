@@ -62,6 +62,9 @@ r.post('/purchases', auth(...GROUPS.buy), wrap(async (req: any, res: any) => {
     supplierId: z.number().int(), invoiceNo: z.string().max(60).optional(), discount: z.number().min(0).default(0), note: z.string().max(300).optional(),
     items: z.array(z.object({ medicineId: z.number().int(), batchNo: z.string().min(1).max(40), expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), qty: z.number().int().positive(), costPrice: z.number().min(0) })).min(1),
   }).parse(req.body);
+  if (!(await prisma.supplier.findFirst({ where: { id: b.supplierId } }))) throw new HttpError(404, 'Supplier not found');
+  const medIds = [...new Set(b.items.map((i) => i.medicineId))];
+  if ((await prisma.medicine.count({ where: { id: { in: medIds } } })) !== medIds.length) throw new HttpError(400, 'A medicine was not found');
   let total = b.items.reduce((s, i) => s.add(D(i.costPrice).mul(i.qty)), D(0)).sub(D(b.discount));
   if (total.lt(0)) throw new HttpError(422, 'Discount is more than the total');
   const p = await prisma.purchase.create({

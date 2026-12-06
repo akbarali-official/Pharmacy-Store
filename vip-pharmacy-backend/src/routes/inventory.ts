@@ -50,6 +50,7 @@ r.post('/inventory/batches', auth(...GROUPS.stock), wrap(async (req: any, res: a
   const b = z.object({ medicineId: z.number().int(), batchNo: z.string().min(1).max(40), expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), qty: z.number().int().positive(), costPrice: z.number().min(0), reason: z.string().max(200).default('Opening stock') }).parse(req.body);
   const branchId = req.user.branchId;
   const batch = await prisma.$transaction(async (tx) => {
+    if (!(await tx.medicine.findFirst({ where: { id: b.medicineId } }))) throw new HttpError(404, 'Medicine not found');
     const exist = await tx.batch.findUnique({ where: { medicineId_branchId_batchNo: { medicineId: b.medicineId, branchId, batchNo: b.batchNo } } });
     const row = exist
       ? await tx.batch.update({ where: { id: exist.id }, data: { availableQty: { increment: b.qty }, receivedQty: { increment: b.qty } } })
