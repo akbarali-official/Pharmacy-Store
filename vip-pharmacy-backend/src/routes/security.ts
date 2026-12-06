@@ -6,7 +6,7 @@ import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { prisma, runWithTenant } from '../db';
 import { config } from '../config';
-import { wrap, HttpError, auth, GROUPS, audit } from '../middleware';
+import { wrap, HttpError, auth, GROUPS, audit, assertTenantActive } from '../middleware';
 import { decryptSecret, encryptSecret, newRecoveryCode, newSecret, otpauthUrl, sha256, verifyTotp } from '../totp';
 import { getSettings } from './settings';
 
@@ -61,6 +61,7 @@ r.post('/auth/login', limiter, wrap(async (req: any, res: any) => {
   const mins = lockedMinutes(user);
   if (mins) throw new HttpError(423, `This account is temporarily locked after too many failed attempts. Try again in ${mins} minute(s) or ask the owner to unlock it.`);
   if (!(await bcrypt.compare(b.password, user.passwordHash))) { await failLogin(user); throw new HttpError(401, 'Incorrect email or password'); }
+  await assertTenantActive(user.tenantId ?? 1);
   if (user.twoFactorEnabled) {
     const challenge = jwt.sign({ uid: user.id, purpose: '2fa' }, config.jwtSecret, { expiresIn: '5m' });
     return res.json({ needs2fa: true, challenge });

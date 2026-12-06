@@ -25,6 +25,20 @@ export const GROUPS = {
   owner: ['OWNER'],
 };
 
+// Blocks pharmacies that are suspended or still waiting for approval (cached for 30 seconds)
+const tenantStatusCache = new Map<number, { status: string; at: number }>();
+export async function assertTenantActive(tenantId: number) {
+  const hit = tenantStatusCache.get(tenantId);
+  let status: string | undefined = hit && Date.now() - hit.at < 30000 ? hit.status : undefined;
+  if (status === undefined) {
+    const t = await prismaGlobal.tenant.findUnique({ where: { id: tenantId }, select: { status: true } });
+    status = t?.status ?? 'MISSING';
+    tenantStatusCache.set(tenantId, { status, at: Date.now() });
+  }
+  if (status === 'PENDING') throw new HttpError(403, 'Your pharmacy account is waiting for approval. We will let you know when it is active.');
+  if (status !== 'ACTIVE') throw new HttpError(403, 'This pharmacy account is not active. Please contact support.');
+}
+
 export function auth(...allowed: string[]) {
   return wrap(async (req: any, _res: Response, next: NextFunction) => {
     const h = req.headers.authorization || '';
@@ -37,6 +51,7 @@ export function auth(...allowed: string[]) {
     }
     const user = await prisma.user.findUnique({ where: { id: payload.uid } });
     if (!user || !user.active) throw new HttpError(401, 'This account is disabled or does not exist');
+    await assertTenantActive((user as any).tenantId ?? 1);
     if ((payload.tv ?? 0) !== ((user as any).tokenVersion ?? 0)) throw new HttpError(401, 'Your session has ended, please sign in again');
     if (allowed.length && !allowed.includes(user.role)) throw new HttpError(403, 'You do not have permission to do this');
     req.user = user;
