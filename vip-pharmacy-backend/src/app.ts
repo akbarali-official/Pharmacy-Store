@@ -27,8 +27,15 @@ import { r as signupR } from './routes/signup';
 export const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({
-  origin: (origin, cb) => (!origin || config.corsOrigins.includes(origin) ? cb(null, true) : cb(new Error('CORS: this website is not allowed'))),
+app.use(cors((req: any, cb: any) => {
+  const origin = req.headers.origin;
+  const url = req.originalUrl || req.url || '';
+  const isDecideLink = url.startsWith('/api/v1/platform/decide');
+  if (!origin || isDecideLink || config.corsOrigins.includes(origin)) {
+    cb(null, { origin: true });
+  } else {
+    cb(new Error('CORS: this website is not allowed'));
+  }
 }));
 app.use(express.json({ limit: '1mb' }));
 
